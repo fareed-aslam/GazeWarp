@@ -1529,3 +1529,121 @@ native.setCursorPos(px, py);`}
                         HANDS-FREE FLOW
                       </span>
                       <h3 className="mt-0.5 text-xl font-bold tracking-tight">
+                        Why GazeWarp Feels Snappy on Laptop CPUs
+                      </h3>
+                    </div>
+                    {READER_PARAGRAPHS.map((p) => (
+                      <article
+                        key={p.heading}
+                        className={`rounded-2xl border p-4 ${
+                          isDark
+                            ? "border-white/10 bg-black/25"
+                            : "border-[#14272d12] bg-[#f6faff]"
+                        }`}
+                      >
+                        <h4 className="font-mono text-xs font-bold text-[#1955e9]">
+                          {p.heading}
+                        </h4>
+                        <p className={`mt-1.5 text-xs leading-6 ${mutedText}`}>{p.body}</p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* MODE 3: UX HEATMAP LAB */}
+            {mode === "heatmap" && (
+              <div className="grid gap-3.5 lg:grid-cols-12">
+                <div className="lg:col-span-8">
+                  <div className="relative h-[375px] overflow-hidden rounded-2xl border border-[#14272d1c] bg-white text-[#101d35] shadow-sm">
+                    <div className="flex h-full flex-col justify-between p-5">
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 text-[11px]">
+                        <span className="font-bold">ACME CLOUD · UX TEST TARGET</span>
+                        <div className="flex gap-3 text-slate-400">
+                          <span>Product</span>
+                          <span>Pricing</span>
+                          <span>Docs</span>
+                        </div>
+                      </div>
+
+                      <div className="grid flex-1 items-center gap-4 py-3 sm:grid-cols-12">
+                        <div className="sm:col-span-7">
+                          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1955e9]">
+                            ZERO-DOWNTIME DEPLOYS
+                          </span>
+                          <h4 className="mt-2 text-xl font-bold leading-tight">
+                            Ship clusters in 40 seconds flat.
+                          </h4>
+                          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                            Measure where eyes land first, whether users notice your CTA,
+                            and what gets skipped.
+                          </p>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            <span className="rounded-full bg-[#1955e9] px-3.5 py-1.5 text-[11px] font-semibold text-white">
+                              Start Free Trial →
+                            </span>
+                            <span className="rounded-full border border-slate-300 px-3.5 py-1.5 text-[11px] font-semibold text-slate-700">
+                              Book Demo
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="sm:col-span-5">
+                          <div className="rounded-xl bg-[#101d35] p-3.5 text-white">
+                            <div className="flex justify-between text-[9px] text-slate-400">
+                              <span>LATENCY</span>
+                              <span className="text-emerald-400">99.99%</span>
+                            </div>
+                            <div className="mt-1 font-mono text-xl font-bold text-[#83c6ff]">
+                              14.2 ms
+                            </div>
+                            <div className="mt-2.5 flex h-12 items-end gap-1">
+                              {[38, 62, 54, 80, 72, 92, 85, 96].map((b, i) => (
+                                <div
+                                  key={i}
+                                  style={{ height: `${b}%` }}
+                                  className="flex-1 rounded-t bg-gradient-to-t from-[#1955e9] to-[#83c6ff]"
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2.5 text-[10px]">
+                        <div className="rounded-lg bg-slate-50 p-2 font-semibold">SOC-2 Type II</div>
+                        <div className="rounded-lg bg-slate-50 p-2 font-semibold">$0 Free Tier</div>
+                        <div className="rounded-lg bg-slate-50 p-2 font-semibold">34 Edge Regions</div>
+                      </div>
+                    </div>
+
+                    <canvas
+                      ref={heatmapCanvasRef}
+                      width={680}
+                      height={375}
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                    />
+
+                    {isRecordingUX && (
+                      <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-rose-600 px-2.5 py-1 font-mono text-[10px] font-bold text-white">
+                        <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
+                        REC ({fixations.length})
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Heatmap Controls */}
+                  <div className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-2.5 ${panelBg}`}>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={toggleUXRecording}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white cursor-pointer ${
+                          isRecordingUX ? "bg-rose-600" : "bg-[#1955e9]"
+                        }`}
+                      >
+                        {isRecordingUX ? (
+                          <>
+                            <Square className="h-3 w-3" /> Stop
+                          </>
