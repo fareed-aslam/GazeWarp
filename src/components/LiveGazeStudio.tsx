@@ -233,3 +233,121 @@ export function LiveGazeStudio() {
     timestamp: 0,
     velocity: 0,
     state: "fixation",
+  });
+  const viewportGazeRef = useRef<{ x: number; y: number }>({ x: 0.5, y: 0.5 });
+
+  useEffect(() => {
+    isCalibratingRef.current = isCalibrating;
+  }, [isCalibrating]);
+
+  useEffect(() => {
+    calIndexRef.current = calIndex;
+    calSettleStartRef.current = performance.now();
+    calCaptureFramesRef.current = [];
+  }, [calIndex, isCalibrating]);
+
+  useEffect(() => {
+    isRecordingUXRef.current = isRecordingUX;
+  }, [isRecordingUX]);
+
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
+
+  useEffect(() => {
+    showGlobalDotRef.current = showGlobalDot;
+  }, [showGlobalDot]);
+
+  /**
+   * Moves stage reticle & full-viewport dot directly via GPU translate3d (zero React re-renders!)
+   */
+  const paintReticleDirect = useCallback(
+    (stageX: number, stageY: number, vpX?: number, vpY?: number) => {
+      const reticle = reticleRef.current;
+      const stage = stageRef.current;
+      if (reticle && stage) {
+        const px = stageX * stage.clientWidth;
+        const py = stageY * stage.clientHeight;
+        reticle.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
+      }
+
+      const gDot = globalDotRef.current;
+      if (gDot && vpX !== undefined && vpY !== undefined && showGlobalDotRef.current) {
+        const gpx = vpX * window.innerWidth;
+        const gpy = vpY * window.innerHeight;
+        gDot.style.transform = `translate3d(${gpx}px, ${gpy}px, 0) translate(-50%, -50%)`;
+      }
+    },
+    []
+  );
+
+  // Trigger cursor teleport to current gaze coordinates
+  const triggerWarp = useCallback(() => {
+    const current = gazeRef.current;
+    const stageEl = stageRef.current;
+    const w = stageEl?.clientWidth ?? 900;
+    const h = stageEl?.clientHeight ?? 440;
+
+    setVirtualCursor((prev) => {
+      const distPx = Math.round(
+        Math.hypot((current.x - prev.x) * w, (current.y - prev.y) * h)
+      );
+      const pane =
+        current.x < 0.34
+          ? "VS Code Editor"
+          : current.x < 0.68
+            ? "Browser Preview"
+            : "Terminal Pane";
+      setLastJumpStats({ px: distPx, pane });
+      return { x: current.x, y: current.y };
+    });
+
+    setWarpRing({ x: current.x, y: current.y, key: Date.now() });
+  }, []);
+
+  // Space hotkey for Gaze-Warp
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isCalibratingRef.current) return;
+      if (e.code === "Space" && modeRef.current === "warp") {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+        e.preventDefault();
+        triggerWarp();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [triggerWarp]);
+
+  const refreshVideoDevices = useCallback(async () => {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.enumerateDevices) {
+      return;
+    }
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      setAvailableDevices(devices.filter((d) => d.kind === "videoinput"));
+    } catch {
+      // Ignore permission restriction before camera access
+    }
+  }, []);
+
+  const stopWebcam = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (phonePcRef.current) {
+      phonePcRef.current.close();
+      phonePcRef.current = null;
+    }
+    if (activePhoneRoomRef.current) {
+      const roomToClose = activePhoneRoomRef.current;
+      activePhoneRoomRef.current = null;
+      fetch("/api/phone-signal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "close", room: roomToClose }),
+      }).catch(() => {});
+    }
+    if (streamRef.current) {
