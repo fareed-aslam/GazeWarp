@@ -115,3 +115,121 @@ const READER_PARAGRAPHS = [
     body: "Every time you click a UI button or link, your eyes are already fixated on that exact pixel. GazeWarp silently blends stable click samples into your personal model so tracking stays accurate even as your posture shifts.",
   },
   {
+    heading: "05 · One-Euro Adaptive Filter + Blink Hold",
+    body: "Steady reading fixations lock tightly with a micro-deadband to eliminate sensor tremor, while fast saccadic eye jumps across monitors snap instantaneously. Blinking freezes the coordinate so your cursor never dives downward.",
+  },
+];
+
+type TrackingSource = "simulated" | "loading-webcam" | "webcam";
+
+export function LiveGazeStudio() {
+  const [mode, setMode] = useState<GazeMode>("warp");
+  const [source, setSource] = useState<TrackingSource>("simulated");
+  const [cameraKind, setCameraKind] = useState<"laptop" | "phone">("laptop");
+  const [showPhoneModal, setShowPhoneModal] = useState(false);
+  const [availableDevices, setAvailableDevices] = useState<MediaDeviceInfo[]>([]);
+  const [selectedDeviceId, setSelectedDeviceId] = useState("");
+  const [isDark, setIsDark] = useState(false);
+  const [showGlobalDot, setShowGlobalDot] = useState(true);
+  const [camError, setCamError] = useState<string | null>(null);
+
+  // Throttled UI telemetry (updated ~4x/sec instead of 60x/sec -> massive CPU savings)
+  const [gazeUi, setGazeUi] = useState<{
+    x: number;
+    y: number;
+    velocity: number;
+    state: GazePoint["state"];
+    pane: string;
+  }>({
+    x: 0.5,
+    y: 0.45,
+    velocity: 0,
+    state: "fixation",
+    pane: "Browser · localhost:3005",
+  });
+
+  // Virtual cursor & jump feedback
+  const [virtualCursor, setVirtualCursor] = useState({ x: 0.16, y: 0.24 });
+  const [warpRing, setWarpRing] = useState<{ x: number; y: number; key: number } | null>(
+    null
+  );
+  const [lastJumpStats, setLastJumpStats] = useState<{ px: number; pane: string } | null>(
+    null
+  );
+  const [implicitEnabled, setImplicitEnabled] = useState(true);
+
+  // Calibration state (valid-frame gated!)
+  const [isCalibrating, setIsCalibrating] = useState(false);
+  const [calIndex, setCalIndex] = useState(0);
+  const [calProgress, setCalProgress] = useState(0);
+  const [calFaceLocked, setCalFaceLocked] = useState(false);
+  const [calMetrics, setCalMetrics] = useState<CalibrationMetrics>({
+    isCalibrated: false,
+    explicitSamples: 0,
+    implicitSamples: 0,
+    meanErrorPx: 0,
+    angularErrorDeg: 0,
+    qualityLabel: "Uncalibrated",
+  });
+
+  // Telemetry state
+  const [telemetry, setTelemetry] = useState<EyeTelemetry>({
+    fps: 30,
+    inferenceMs: 7.8,
+    blinksPerMin: 16,
+    totalBlinks: 4,
+    strainStatus: "Healthy",
+    headPose: { pitch: 0.03, yaw: -0.02, roll: 0.01, depth: 0.16 },
+    confidence: 0.95,
+    isBlinking: false,
+  });
+
+  // Auto-scroll UI badge (throttled)
+  const [scrollStateText, setScrollStateText] = useState("Neutral Reading Zone");
+
+  // UX Heatmap Lab state
+  const [isRecordingUX, setIsRecordingUX] = useState(false);
+  const [uxSessionStart, setUxSessionStart] = useState<number>(() => Date.now());
+  const [fixations, setFixations] = useState<Fixation[]>(() =>
+    createSampleUXFixations(Date.now() - 5500)
+  );
+  const [showHeatmapLayer, setShowHeatmapLayer] = useState(true);
+  const [showScanpathLayer, setShowScanpathLayer] = useState(true);
+  const [heatmapOpacity, setHeatmapOpacity] = useState(0.84);
+  const [validationErrorPx, setValidationErrorPx] = useState<number | null>(null);
+
+  // Direct DOM refs for ZERO-RERENDER 60 FPS motion
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const reticleRef = useRef<HTMLDivElement | null>(null);
+  const globalDotRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const calPreviewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const heatmapCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const phonePcRef = useRef<RTCPeerConnection | null>(null);
+  const activePhoneRoomRef = useRef<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const landmarkerRef = useRef<any>(null);
+  const rafRef = useRef<number | null>(null);
+
+  const calibratorRef = useRef(new GazeCalibrator());
+  const processorRef = useRef(new GazeSignalProcessor(1.45, 1.15));
+  const blinkTrackerRef = useRef(new BlinkRateTracker());
+  const latestFeatureRef = useRef<GazeFeatureFrame | null>(null);
+  const calCaptureFramesRef = useRef<number[][]>([]);
+  const calSettleStartRef = useRef<number>(0);
+  const isCalibratingRef = useRef(false);
+  const calIndexRef = useRef(0);
+  const isRecordingUXRef = useRef(false);
+  const modeRef = useRef<GazeMode>("warp");
+  const showGlobalDotRef = useRef(true);
+  const gazeRef = useRef<GazePoint>({
+    x: 0.5,
+    y: 0.45,
+    rawX: 0.5,
+    rawY: 0.45,
+    timestamp: 0,
+    velocity: 0,
+    state: "fixation",
