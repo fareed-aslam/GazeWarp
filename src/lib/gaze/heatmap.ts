@@ -35,3 +35,40 @@ function thermalColor(t: number): [number, number, number, number] {
 
 export function renderUXHeatmap(
   canvas: HTMLCanvasElement,
+  fixations: Fixation[],
+  options: {
+    showHeatmap: boolean;
+    showScanpath: boolean;
+    radiusPx?: number;
+    opacity?: number;
+  }
+): void {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (fixations.length === 0) return;
+
+  const radius = options.radiusPx ?? Math.max(38, Math.round(w * 0.068));
+
+  if (options.showHeatmap) {
+    const scale = 2;
+    const gw = Math.max(1, Math.floor(w / scale));
+    const gh = Math.max(1, Math.floor(h / scale));
+    const grid = new Float32Array(gw * gh);
+
+    const rScaled = radius / scale;
+    const twoSigma2 = 2 * (rScaled * 0.48) * (rScaled * 0.48);
+    const rCeil = Math.ceil(rScaled * 1.4);
+
+    let maxVal = 1e-6;
+    for (const fix of fixations) {
+      const cx = fix.x * gw;
+      const cy = fix.y * gh;
+      const weight = Math.max(0.5, Math.min(4.0, fix.durationMs / 250));
+
+      const x0 = Math.max(0, Math.floor(cx - rCeil));
+      const x1 = Math.min(gw - 1, Math.ceil(cx + rCeil));
