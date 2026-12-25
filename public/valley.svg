@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c8ebff"/>
+      <stop offset="38%" stop-color="#dff4ff"/>
+      <stop offset="68%" stop-color="#cfe8fb"/>
+      <stop offset="100%" stop-color="#7fa9d1"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="24%" r="46%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#eef8ff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#c8ebff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ridge1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9dc3e6" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#d8eeff" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="ridge2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b96c4" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#9bc0e0" stop-opacity="0.48"/>
+    </linearGradient>
+    <linearGradient id="ridge3" x1="0" y1="0" x2="0" y2="1">
