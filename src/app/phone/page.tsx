@@ -150,3 +150,155 @@ function PhoneSenderInner() {
           pc.addTrack(track, stream);
         });
 
+        pc.onicecandidate = (ev) => {
+          if (ev.candidate) {
+            fetch("/api/phone-signal", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "ice",
+                room: cleanRoom,
+                role: "phone",
+                candidate: ev.candidate.toJSON(),
+              }),
+            }).catch(() => {});
+          }
+        };
+
+        pc.oniceconnectionstatechange = () => {
+          if (
+            pc.iceConnectionState === "connected" ||
+            pc.iceConnectionState === "completed"
+          ) {
+            setStatus("connected");
+            setStatusMsg("Live P2P stream active — check your laptop for 9-Point Calibration!");
+          } else if (pc.iceConnectionState === "checking") {
+            setStatusMsg("Handshaking P2P ICE with laptop...");
+          } else if (pc.iceConnectionState === "failed") {
+            setStatus("error");
+            setErrorMsg("P2P ICE failed. Tap Start again on the same Wi-Fi.");
+          }
+        };
+
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === "connected") {
+            setStatus("connected");
+            setStatusMsg("Live P2P stream active — check your laptop for 9-Point Calibration!");
+          } else if (
+            pc.connectionState === "failed" ||
+            pc.connectionState === "disconnected"
+          ) {
+            setStatus("error");
+            setErrorMsg("Connection dropped. Tap Start to reconnect.");
+          }
+        };
+
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+
+        await fetch("/api/phone-signal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "offer",
+            room: cleanRoom,
+            sdp: offer,
+            facing: activeFacing,
+          }),
+        });
+
+        let appliedAnswer = false;
+        let seenHostCandidates = 0;
+
+        pollRef.current = window.setInterval(async () => {
+          try {
+            const res = await fetch(
+              `/api/phone-signal?room=${encodeURIComponent(cleanRoom)}`
+            );
+            const data = await res.json();
+            if (!data.exists) return;
+
+            if (data.answer && !appliedAnswer && pc.signalingState !== "stable") {
+              appliedAnswer = true;
+              await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            }
+
+            if (
+              appliedAnswer &&
+              Array.isArray(data.hostCandidates) &&
+              data.hostCandidates.length > seenHostCandidates
+            ) {
+              const nextBatch = data.hostCandidates.slice(seenHostCandidates);
+              seenHostCandidates = data.hostCandidates.length;
+              for (const c of nextBatch) {
+                await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+              }
+            }
+          } catch {
+            // Keep polling
+          }
+        }, 650);
+      } catch (err) {
+        cleanup();
+        setStatus("error");
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Camera permission denied or unavailable."
+        );
+      }
+    },
+    [roomCode, facing, quality, cleanup]
+  );
+
+  const handleFlipCamera = () => {
+    const next = facing === "user" ? "environment" : "user";
+    setFacing(next);
+    if (status === "connected" || status === "connecting") {
+      startStreaming(next, quality);
+    }
+  };
+
+  const handleQualityToggle = () => {
+    const next = quality === "480p" ? "720p" : "480p";
+    setQuality(next);
+    if (status === "connected" || status === "connecting") {
+      startStreaming(facing, next);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0a1324] px-4 py-6 text-white">
+      <div className="mx-auto max-w-md">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1955e9] text-white shadow-md shadow-[#1955e9]/40">
+              <Eye className="h-4 w-4" />
+            </span>
+            <div>
+              <div className="text-base font-bold tracking-tight">
+                GazeWarp <span className="font-serif italic text-[#83c6ff]">Phone Cam</span>
+              </div>
+              <div className="text-[11px] text-slate-400">
+                P2P Local Wi-Fi WebRTC Bridge
+              </div>
+            </div>
+          </div>
+
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold ${
+              status === "connected"
+                ? "bg-emerald-500/20 text-emerald-300"
+                : status === "connecting"
+                  ? "bg-amber-500/20 text-amber-300"
+                  : "bg-white/10 text-slate-300"
+            }`}
+          >
+            <Wifi className="h-3 w-3" />
+            {status === "connected"
+              ? "LIVE"
+              : status === "connecting"
+                ? "PAIRING"
+                : "READY"}
+          </span>
