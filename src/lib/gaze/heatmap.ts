@@ -72,3 +72,40 @@ export function renderUXHeatmap(
 
       const x0 = Math.max(0, Math.floor(cx - rCeil));
       const x1 = Math.min(gw - 1, Math.ceil(cx + rCeil));
+      const y0 = Math.max(0, Math.floor(cy - rCeil));
+      const y1 = Math.min(gh - 1, Math.ceil(cy + rCeil));
+
+      for (let py = y0; py <= y1; py++) {
+        const dy = py - cy;
+        const dy2 = dy * dy;
+        const rowOffset = py * gw;
+        for (let px = x0; px <= x1; px++) {
+          const dx = px - cx;
+          const d2 = dx * dx + dy2;
+          if (d2 > rCeil * rCeil) continue;
+          const val = weight * Math.exp(-d2 / twoSigma2);
+          const idx = rowOffset + px;
+          grid[idx] += val;
+          if (grid[idx] > maxVal) maxVal = grid[idx];
+        }
+      }
+    }
+
+    const offscreen = document.createElement("canvas");
+    offscreen.width = gw;
+    offscreen.height = gh;
+    const offCtx = offscreen.getContext("2d");
+    if (offCtx) {
+      const img = offCtx.createImageData(gw, gh);
+      const data = img.data;
+      const opacityMul = options.opacity ?? 0.85;
+
+      for (let i = 0; i < grid.length; i++) {
+        const norm = Math.pow(grid[i] / maxVal, 0.78);
+        const [r, g, b, a] = thermalColor(norm);
+        const p = i * 4;
+        data[p] = r;
+        data[p + 1] = g;
+        data[p + 2] = b;
+        data[p + 3] = Math.round(a * opacityMul);
+      }
