@@ -94,3 +94,51 @@ export default function HomePage() {
               <HeroPulseWave />
               <span>is here.</span>
               <HeroPulseWave flip />
+            </em>
+          </h1>
+
+          <p
+            className="gw-arrive mx-auto mt-6 max-w-[30em] text-[clamp(17px,1.4vw,21px)] leading-[1.45] tracking-[-0.025em] text-[#34435c]"
+            style={{ animationDelay: "170ms" }}
+          >
+            Replace a $300 Tobii Eye Tracker with your laptop webcam. Instant cursor
+            teleport, hands-free auto-scroll, and a built-in UX heatmap lab — running
+            locally in RAM.
+          </p>
+
+          <div
+            className="gw-arrive mt-7 flex flex-wrap items-center justify-center gap-3"
+            style={{ animationDelay: "215ms" }}
+          >
+            <a href="#demo" className="gw-btn gw-btn-primary">
+              <Sparkles className="h-4 w-4" />
+              Try Live Webcam Studio
+            </a>
+            <a href="#benchmarks" className="gw-btn gw-btn-glass">
+              <span>View Benchmarks</span>
+              <span className="ml-1 flex items-center gap-1 border-l border-[#20293330] pl-3 font-mono text-xs text-[#293b58]">
+                1.45° <ArrowDown className="h-3.5 w-3.5" />
+              </span>
+            </a>
+          </div>
+        </div>
+
+        {/* Floating Multi-Ring Frosted App Window inside Hero Backdrop */}
+        <div className="gw-arrive relative z-10" style={{ animationDelay: "260ms" }}>
+          <LiveGazeStudio />
+        </div>
+      </section>
+
+      <main>
+        {/* Benchmarks + 3-Column Expandable Upgrades */}
+        <BenchmarksSection />
+
+        {/* Auto-Advancing 3-Step How It Works + Dot-Matrix Animated Visual Stage */}
+        <HowItWorksSection />
+
+        {/* Full-Bleed Sky Features + Mission/Desktop Engine + FAQ + Closing CTA + Footer */}
+        <ArchitectureAndFaq />
+      </main>
+    </div>
+  );
+}
