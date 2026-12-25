@@ -71,3 +71,40 @@ export function HowItWorksSection() {
                       {isActive && (
                         <p className="gw-arrive mt-2.5 text-[15px] leading-relaxed text-[#405373]">
                           {step.desc}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 h-[2px] w-full bg-[#1955e9]/15">
+                      <span
+                        key={active}
+                        className="gw-step-fill block h-full bg-[#1955e9]"
+                      />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right: Kespora-Style Dot-Matrix Animated Visual Stage */}
+        <div className="lg:col-span-6">
+          <div className="gw-dot-matrix relative flex aspect-[1.14/1] flex-col items-center justify-center overflow-hidden rounded-[32px] border border-[#233b641f] bg-gradient-to-br from-[#eef7ff] via-[#ffffff] to-[#d9eeff] p-8 shadow-[0_24px_60px_rgba(20,63,133,0.09)]">
+            {/* Scene 1: Iris Scanline Calibration */}
+            {active === 0 && (
+              <div className="gw-arrive flex flex-col items-center text-center">
+                <div className="relative flex h-44 w-64 items-center justify-center overflow-hidden rounded-3xl border border-[#1955e9]/25 bg-white/90 shadow-lg">
+                  <div className="gw-scanline pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-[#83c6ff]/50 to-transparent" />
+                  <div className="flex items-center gap-8">
+                    {[0, 1].map((eye) => (
+                      <div
+                        key={eye}
+                        className="relative flex h-14 w-20 items-center justify-center rounded-full border-2 border-[#1955e9]/40 bg-[#eef7ff]"
+                      >
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1955e9] shadow-[0_0_16px_rgba(25,85,233,0.45)]">
+                          <span className="h-2.5 w-2.5 rounded-full bg-white" />
+                        </div>
+                      </div>
