@@ -161,3 +161,44 @@ export class GazeSignalProcessor {
           this.activeFixation.sampleCount = n;
           this.activeFixation.durationMs = timestampMs - this.activeFixation.startTime;
         } else {
+          if (this.activeFixation.durationMs >= this.minFixationMs) {
+            completedFixation = { ...this.activeFixation };
+          }
+          this.activeFixation = {
+            id: ++this.fixationCounter,
+            x,
+            y,
+            startTime: timestampMs,
+            durationMs: 0,
+            sampleCount: 1,
+          };
+        }
+      }
+    } else if (this.activeFixation) {
+      if (this.activeFixation.durationMs >= this.minFixationMs) {
+        completedFixation = { ...this.activeFixation };
+      }
+      this.activeFixation = null;
+    }
+
+    this.lastPoint = point;
+    return { point, completedFixation };
+  }
+
+  flushActiveFixation(): Fixation | null {
+    if (this.activeFixation && this.activeFixation.durationMs >= this.minFixationMs) {
+      const done = { ...this.activeFixation };
+      this.activeFixation = null;
+      return done;
+    }
+    this.activeFixation = null;
+    return null;
+  }
+}
+
+export class BlinkRateTracker {
+  private blinkTimestamps: number[] = [];
+  private wasBlinking = false;
+  private startTime = performance.now();
+  private totalBlinks = 0;
+
