@@ -260,3 +260,134 @@ export function PhoneCameraModal({
             if (pc.connectionState === "connected") {
               tryCompleteHandoff();
             }
+          };
+
+          await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+
+          await fetch("/api/phone-signal", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "answer",
+              room: roomCode,
+              sdp: answer,
+            }),
+          });
+        }
+
+        if (
+          pcRef.current &&
+          Array.isArray(data.phoneCandidates) &&
+          data.phoneCandidates.length > seenPhoneCandidates
+        ) {
+          const batch = data.phoneCandidates.slice(seenPhoneCandidates);
+          seenPhoneCandidates = data.phoneCandidates.length;
+          for (const c of batch) {
+            await pcRef.current.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+          }
+        }
+      } catch {
+        // Retry silently on next poll
+      }
+    }, 550);
+
+    return () => {
+      if (pollRef.current) {
+        window.clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+    };
+  }, [isOpen, roomCode, onPhoneStreamReady, onClose]);
+
+  if (!isOpen) return null;
+
+  const copyLink = () => {
+    if (!phoneUrl) return;
+    navigator.clipboard.writeText(phoneUrl).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1526]/75 p-4 backdrop-blur-md">
+      <div className="gw-window relative max-h-[92vh] w-full max-w-2xl overflow-y-auto bg-[#fafbfcf8] text-[#101d35]">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-[#233b641f] bg-[#eaf5ffad] px-6 py-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1955e9] text-white shadow-sm">
+              <Smartphone className="h-4 w-4" />
+            </span>
+            <div>
+              <h3 className="text-base font-bold tracking-tight">
+                Connect Phone Camera{" "}
+                <em className="gw-serif text-lg">instantly.</em>
+              </h3>
+              <p className="text-xs text-[#405373]">
+                Scan QR on Android or iPhone — opens over trusted HTTPS, zero flags or app
+                needed.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#233b6426] bg-white text-[#293b58] hover:bg-[#eef6ff] cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="grid gap-6 p-6 md:grid-cols-12">
+          {/* Left: QR Code & Live Status */}
+          <div className="flex flex-col items-center rounded-2xl border border-[#233b641f] bg-white p-4 text-center md:col-span-5">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10.5px] font-bold ${
+                isTrustedHttps
+                  ? "bg-emerald-100 text-emerald-800"
+                  : "bg-[#e6f1ff] text-[#1955e9]"
+              }`}
+            >
+              <Wifi className="h-3 w-3" />
+              {isTrustedHttps ? `HTTPS · ${roomCode}` : `ROOM ${roomCode}`}
+            </span>
+
+            <div className="mt-3 flex h-44 w-44 items-center justify-center overflow-hidden rounded-2xl border border-[#233b641a] bg-white p-2 shadow-sm">
+              {tunnelLoading ? (
+                <div className="flex flex-col items-center gap-2 text-xs text-[#1955e9]">
+                  <Loader2 className="h-6 w-6 animate-spin" />
+                  <span className="font-mono text-[10px]">Creating HTTPS link...</span>
+                </div>
+              ) : qrDataUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={qrDataUrl}
+                  alt="Scan to open GazeWarp Phone Camera"
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <span className="font-mono text-xs text-slate-400">Generating QR...</span>
+              )}
+            </div>
+
+            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-[#1955e9]">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  pairStatus === "connected"
+                    ? "bg-emerald-500"
+                    : pairStatus === "negotiating"
+                      ? "animate-ping bg-amber-500"
+                      : "animate-pulse bg-[#1955e9]"
+                }`}
+              />
+              {pairStatus === "negotiating"
+                ? "Pairing WebRTC..."
+                : isTrustedHttps
+                  ? "Trusted HTTPS Ready"
+                  : "Waiting for Scan"}
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#506685]">{pairNote}</p>
+          </div>
