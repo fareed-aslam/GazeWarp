@@ -79,3 +79,44 @@ export class GazeSignalProcessor {
   private activeFixation: Fixation | null = null;
   private fixationCounter = 0;
   private velocityThreshold = 0.72;
+  private minFixationMs = 110;
+  private deadband = 0.007;
+
+  constructor(minCutoff = 1.45, beta = 1.15) {
+    this.filterX = new OneEuroFilter1D(minCutoff, beta);
+    this.filterY = new OneEuroFilter1D(minCutoff, beta);
+  }
+
+  reset(): void {
+    this.filterX.reset();
+    this.filterY.reset();
+    this.lastPoint = null;
+    this.activeFixation = null;
+    this.fixationCounter = 0;
+  }
+
+  process(
+    rawX: number,
+    rawY: number,
+    timestampMs: number,
+    isBlinking: boolean
+  ): { point: GazePoint; completedFixation: Fixation | null } {
+    if (isBlinking && this.lastPoint) {
+      return {
+        point: { ...this.lastPoint, timestamp: timestampMs, state: "blink-hold" },
+        completedFixation: null,
+      };
+    }
+
+    let x = this.filterX.filter(rawX, timestampMs);
+    let y = this.filterY.filter(rawY, timestampMs);
+
+    // Subtle micro-deadband prevents tiny sensor shimmer while reading
+    if (this.lastPoint) {
+      const microDist = Math.hypot(x - this.lastPoint.x, y - this.lastPoint.y);
+      if (microDist < this.deadband) {
+        x = this.lastPoint.x + (x - this.lastPoint.x) * 0.2;
+        y = this.lastPoint.y + (y - this.lastPoint.y) * 0.2;
+      }
+    }
+
