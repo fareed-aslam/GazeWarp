@@ -195,3 +195,53 @@ export class GazeCalibrator {
     );
 
     const now = performance.now();
+    // Anchor prototype gets high stability weight + individual clean frames add variance info
+    this.explicitSamples.push({
+      features: proto,
+      targetX,
+      targetY,
+      weight: 3.0,
+      pointIndex,
+      source: "explicit",
+      timestamp: now,
+    });
+
+    for (const item of kept.slice(0, 8)) {
+      this.explicitSamples.push({
+        features: item.f,
+        targetX,
+        targetY,
+        weight: 0.45,
+        pointIndex,
+        source: "explicit",
+        timestamp: now,
+      });
+    }
+  }
+
+  addImplicitClickSample(
+    features: number[],
+    targetX: number,
+    targetY: number,
+    viewportW: number,
+    viewportH: number
+  ): void {
+    if (!this.model) return;
+
+    const pred = predictWith(this.model, features);
+    const drift = Math.hypot(pred.x - targetX, pred.y - targetY);
+    if (drift > 0.32) return;
+
+    this.implicitSamples.push({
+      features,
+      targetX: clamp(targetX, 0.02, 0.98),
+      targetY: clamp(targetY, 0.02, 0.98),
+      weight: 0.5,
+      pointIndex: -1,
+      source: "implicit-click",
+      timestamp: performance.now(),
+    });
+
+    if (this.implicitSamples.length > this.maxImplicitSamples) {
+      this.implicitSamples.shift();
+    }
