@@ -67,3 +67,72 @@ export async function POST(request: Request) {
 
     const room = body.room?.trim().toUpperCase();
     if (!room || !body.action) {
+      return NextResponse.json(
+        { error: "Missing room or action" },
+        { status: 400 }
+      );
+    }
+
+    const rooms = getRooms();
+
+    if (body.action === "create") {
+      rooms.set(room, {
+        room,
+        createdAt: Date.now(),
+        offer: null,
+        answer: null,
+        phoneCandidates: [],
+        hostCandidates: [],
+        phoneCameraFacing: "user",
+      });
+      return NextResponse.json({ ok: true, room });
+    }
+
+    if (body.action === "close") {
+      rooms.delete(room);
+      return NextResponse.json({ ok: true });
+    }
+
+    let current = rooms.get(room);
+    if (!current) {
+      current = {
+        room,
+        createdAt: Date.now(),
+        offer: null,
+        answer: null,
+        phoneCandidates: [],
+        hostCandidates: [],
+      };
+      rooms.set(room, current);
+    }
+
+    if (body.action === "offer" && body.sdp) {
+      current.offer = body.sdp;
+      current.answer = null;
+      current.phoneCandidates = [];
+      current.hostCandidates = [];
+      if (body.facing) current.phoneCameraFacing = body.facing;
+      current.createdAt = Date.now();
+      return NextResponse.json({ ok: true });
+    }
+
+    if (body.action === "answer" && body.sdp) {
+      current.answer = body.sdp;
+      current.createdAt = Date.now();
+      return NextResponse.json({ ok: true });
+    }
+
+    if (body.action === "ice" && body.candidate && body.role) {
+      if (body.role === "phone") {
+        current.phoneCandidates.push(body.candidate);
+      } else {
+        current.hostCandidates.push(body.candidate);
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+}
