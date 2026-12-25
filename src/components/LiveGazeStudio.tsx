@@ -940,3 +940,121 @@ export function LiveGazeStudio() {
     });
   }, [mode, fixations, showHeatmapLayer, showScanpathLayer, heatmapOpacity]);
 
+  // Global Implicit Click-to-Calibrate (works on ANY click across the page when calibrated!)
+  useEffect(() => {
+    if (source !== "webcam" || !implicitEnabled) return;
+
+    const onWindowClick = (e: MouseEvent) => {
+      if (isCalibratingRef.current) return;
+      const feat = latestFeatureRef.current;
+      if (!feat || feat.isBlinking || !calibratorRef.current.isCalibrated()) return;
+
+      const vx = e.clientX / window.innerWidth;
+      const vy = e.clientY / window.innerHeight;
+      calibratorRef.current.addImplicitClickSample(
+        feat.features,
+        vx,
+        vy,
+        window.innerWidth,
+        window.innerHeight
+      );
+      setCalMetrics(calibratorRef.current.getMetrics());
+    };
+
+    window.addEventListener("click", onWindowClick, { passive: true });
+    return () => window.removeEventListener("click", onWindowClick);
+  }, [source, implicitEnabled]);
+
+  const toggleUXRecording = () => {
+    if (!isRecordingUX) {
+      setFixations([]);
+      setUxSessionStart(performance.now());
+      setIsRecordingUX(true);
+    } else {
+      const finalFix = processorRef.current.flushActiveFixation();
+      if (finalFix) {
+        setFixations((prev) => [...prev, finalFix]);
+      }
+      setIsRecordingUX(false);
+    }
+  };
+
+  const exportHeatmapPng = () => {
+    const canvas = heatmapCanvasRef.current;
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.download = `gazewarp-ux-heatmap-${Date.now()}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
+  const exportUXJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      source,
+      calibration: calMetrics,
+      zoneMetrics,
+      fixations,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = `gazewarp-ux-report-${Date.now()}.json`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const zoneMetrics = useMemo(
+    () => computeUXZoneMetrics(fixations, UX_ZONES, uxSessionStart),
+    [fixations, uxSessionStart]
+  );
+
+  // Light vs Dark window tokens matching Kespora `.sw-window`
+  const winBg = isDark ? "bg-[#111216fa] text-slate-100" : "bg-[#fafbfcf5] text-[#101d35]";
+  const sideBg = isDark
+    ? "bg-[#101418b5] border-white/10"
+    : "bg-[#eaf5ffad] border-[#14272d1c]";
+  const panelBg = isDark
+    ? "bg-[#1a1c20] border-white/10 text-slate-100"
+    : "bg-white border-[#14272d18] text-[#101d35]";
+  const mutedText = isDark ? "text-slate-400" : "text-[#405373]";
+
+  return (
+    <div id="demo" className="relative mx-auto mt-10 w-[min(1020px,92%)] pb-14">
+      {/* Offscreen active video element (never display:none so remote WebRTC phone frames decode at full 30 FPS) */}
+      <video
+        ref={videoRef}
+        playsInline
+        muted
+        autoPlay
+        className="pointer-events-none fixed -left-[9999px] top-0 h-px w-px opacity-0"
+      />
+
+      {/* Full-Viewport Floating Gaze Dot (when real webcam is active & calibrated) */}
+      {source === "webcam" && calMetrics.isCalibrated && showGlobalDot && !isCalibrating && (
+        <div
+          ref={globalDotRef}
+          className="pointer-events-none fixed left-0 top-0 z-50 h-7 w-7 rounded-full border-2 border-[#1955e9] bg-[#1955e9]/15 shadow-[0_0_20px_rgba(25,85,233,0.45)] will-change-transform"
+        >
+          <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1955e9]" />
+        </div>
+      )}
+
+      {/* Full-Viewport 9-Point Valid-Frame-Gated Calibration Overlay */}
+      {isCalibrating && (
+        <div className="fixed inset-0 z-50 bg-[#0b1526]/95 backdrop-blur-md">
+          <div className="mx-auto flex max-w-xl flex-col items-center px-4 pt-7 text-center text-white">
+            <span className="rounded-full border border-[#83c6ff]/35 bg-[#1955e9]/25 px-3.5 py-1 font-mono text-xs text-[#8fcaff]">
+              {cameraKind === "phone" ? "PHONE CAM" : "LAPTOP CAM"} · 9-POINT CALIBRATION · DOT{" "}
+              {calIndex + 1} / {CALIBRATION_POINTS.length}
+            </span>
+            <h3 className="mt-2.5 text-xl font-semibold tracking-tight">
+              Stare directly at the pulsing blue dot
+            </h3>
+            <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-2 pr-3.5">
+              <canvas
+                ref={calPreviewCanvasRef}
+                width={108}
