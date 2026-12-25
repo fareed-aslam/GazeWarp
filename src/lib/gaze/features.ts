@@ -73,3 +73,41 @@ function computeRigidIris(
   innerCorner: Point3D,
   upperLid: Point3D,
   lowerLid: Point3D,
+  irisCenter: Point3D
+): { x: number; y: number; ear: number } {
+  const dx = innerCorner.x - outerCorner.x;
+  const dy = innerCorner.y - outerCorner.y;
+  const eyeWidth = Math.max(1e-5, Math.hypot(dx, dy));
+  const eyeHeight = Math.max(1e-5, dist2D(upperLid, lowerLid));
+
+  // Unit basis along eye-corner axis (u) and perpendicular (v)
+  const ux = dx / eyeWidth;
+  const uy = dy / eyeWidth;
+  const vx = -uy;
+  const vy = ux;
+
+  const midX = (outerCorner.x + innerCorner.x) * 0.5;
+  const midY = (outerCorner.y + innerCorner.y) * 0.5;
+
+  const relX = irisCenter.x - midX;
+  const relY = irisCenter.y - midY;
+
+  return {
+    x: clamp((relX * ux + relY * uy) / eyeWidth, -0.7, 0.7),
+    y: clamp((relX * vx + relY * vy) / eyeWidth, -0.7, 0.7),
+    ear: clamp(eyeHeight / eyeWidth, 0, 0.7),
+  };
+}
+
+/**
+ * Extracts a compact, low-variance 14-dimensional gaze feature vector anchored to rigid
+ * skull landmarks + 3D head pose + eye blendshapes. Designed to avoid overfitting on
+ * 9-point calibration while holding strong vertical (Y) and head-pose stability.
+ */
+export function extractGazeFeatures(
+  result: FaceLandmarkerResult,
+  timestamp: number
+): GazeFeatureFrame | null {
+  const lm = result.faceLandmarks?.[0];
+  if (!lm || lm.length < 478) {
+    return null;
