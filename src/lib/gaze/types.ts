@@ -56,3 +56,32 @@ export interface Fixation {
   durationMs: number;
   sampleCount: number;
 }
+
+export interface UXZoneDefinition {
+  id: string;
+  label: string;
+  x: number; // normalized [0, 1]
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface UXZoneMetric {
+  id: string;
+  label: string;
+  attentionPct: number;
+  fixationCount: number;
+  totalDwellMs: number;
+  ttffMs: number | null; // Time to First Fixation
+}
+
+export interface EyeTelemetry {
+  fps: number;
+  inferenceMs: number;
+  blinksPerMin: number;
+  totalBlinks: number;
+  strainStatus: "Healthy" | "Mild Fatigue" | "Dry Eye Alert";
+  headPose: HeadPose;
+  confidence: number;
+  isBlinking: boolean;
+}
