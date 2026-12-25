@@ -43,3 +43,48 @@ export function Navbar() {
               {link.label}
             </a>
           ))}
+        </nav>
+
+        {/* Right CTA + Mobile Toggle */}
+        <div className="flex items-center justify-end gap-2">
+          <a href="#demo" className="gw-btn gw-btn-primary gw-btn-sm hidden sm:inline-flex">
+            Try Live Demo
+          </a>
+          <button
+            type="button"
+            aria-label="Toggle Menu"
+            onClick={() => setOpen((v) => !v)}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-[#101d35] shadow-sm backdrop-blur lg:hidden cursor-pointer"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Frosted White Popover for Mobile */}
+      {open && (
+        <div className="mx-auto mt-1 w-[min(90%,340px)] rounded-[20px] bg-[#fffffff5] p-4 shadow-[0_12px_40px_#18354220,0_1px_4px_#18354212] backdrop-blur-[22px] lg:hidden">
+          <div className="flex flex-col gap-1 text-sm font-semibold text-[#293b58]">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="rounded-xl px-3 py-2.5 transition hover:bg-[#eef6ff] hover:text-[#1955e9]"
+              >
+                {link.label}
+              </a>
+            ))}
+            <a
+              href="#demo"
+              onClick={() => setOpen(false)}
+              className="gw-btn gw-btn-primary gw-btn-sm mt-2 w-full"
+            >
+              Try Live Demo
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
