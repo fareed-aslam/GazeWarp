@@ -351,3 +351,121 @@ export function LiveGazeStudio() {
       }).catch(() => {});
     }
     if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraKind("laptop");
+    setSource("simulated");
+    setIsCalibrating(false);
+  }, []);
+
+  const attachStreamToLandmarker = useCallback(
+    async (stream: MediaStream, kind: "laptop" | "phone", forceRecalibrate = false) => {
+      streamRef.current = stream;
+      if (videoRef.current) {
+        const videoEl = videoRef.current;
+        videoEl.srcObject = stream;
+        if (videoEl.readyState < 1 || videoEl.videoWidth === 0) {
+          await new Promise<void>((resolve) => {
+            const onReady = () => {
+              videoEl.removeEventListener("loadedmetadata", onReady);
+              resolve();
+            };
+            videoEl.addEventListener("loadedmetadata", onReady);
+            window.setTimeout(resolve, 2500);
+          });
+        }
+        await videoEl.play().catch(() => {});
+      }
+
+      if (!landmarkerRef.current) {
+        const vision = await import("@mediapipe/tasks-vision");
+        const fileset = await vision.FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
+        );
+        const modelUrl =
+          "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+        try {
+          landmarkerRef.current = await vision.FaceLandmarker.createFromOptions(
+            fileset,
+            {
+              baseOptions: { modelAssetPath: modelUrl, delegate: "GPU" },
+              runningMode: "VIDEO",
+              numFaces: 1,
+              outputFaceBlendshapes: true,
+              outputFacialTransformationMatrixes: true,
+            }
+          );
+        } catch {
+          landmarkerRef.current = await vision.FaceLandmarker.createFromOptions(
+            fileset,
+            {
+              baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" },
+              runningMode: "VIDEO",
+              numFaces: 1,
+              outputFaceBlendshapes: true,
+              outputFacialTransformationMatrixes: true,
+            }
+          );
+        }
+      }
+
+      if (forceRecalibrate) {
+        calibratorRef.current.reset();
+        setCalMetrics(calibratorRef.current.getMetrics());
+      }
+
+      processorRef.current.reset();
+      blinkTrackerRef.current.reset();
+      setCameraKind(kind);
+      setSource("webcam");
+
+      if (forceRecalibrate || !calibratorRef.current.isCalibrated()) {
+        setCalIndex(0);
+        setCalProgress(0);
+        calCaptureFramesRef.current = [];
+        calSettleStartRef.current = performance.now();
+        setIsCalibrating(true);
+      }
+    },
+    []
+  );
+
+  // Start real MediaPipe webcam (laptop or selected USB/Virtual camera) at lean 480x360
+  const startWebcam = useCallback(
+    async (overrideDeviceId?: string) => {
+      setCamError(null);
+      setSource("loading-webcam");
+
+      if (phonePcRef.current) {
+        phonePcRef.current.close();
+        phonePcRef.current = null;
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
+
+      const targetDevice = overrideDeviceId ?? selectedDeviceId;
+
+      try {
+        const videoConstraints: MediaTrackConstraints = targetDevice
+          ? {
+              deviceId: { exact: targetDevice },
+              width: { ideal: 480 },
+              height: { ideal: 360 },
+              frameRate: { ideal: 30 },
+            }
+          : {
+              width: { ideal: 480 },
+              height: { ideal: 360 },
+              facingMode: "user",
+              frameRate: { ideal: 30 },
+            };
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: videoConstraints,
