@@ -108,3 +108,40 @@ export function HowItWorksSection() {
                           <span className="h-2.5 w-2.5 rounded-full bg-white" />
                         </div>
                       </div>
+                    ))}
+                  </div>
+                  <span className="absolute bottom-2.5 rounded-full bg-[#101d35] px-2.5 py-0.5 font-mono text-[10px] text-[#83c6ff]">
+                    478 LANDMARKS · 14-DIM RIDGE
+                  </span>
+                </div>
+                <p className="mt-5 font-mono text-xs font-semibold text-[#1955e9]">
+                  9-POINT ANCHOR + LEAVE-ONE-DOT-OUT CV
+                </p>
+              </div>
+            )}
+
+            {/* Scene 2: 3D Tilted Keycap Pressing Space -> Eye-Warp */}
+            {active === 1 && (
+              <div className="gw-arrive flex flex-col items-center">
+                <div className="flex items-center gap-3">
+                  <kbd className="gw-kbd-press inline-flex h-14 items-center justify-center rounded-2xl border border-[#1955e9] bg-gradient-to-b from-[#3379fd] to-[#1554ed] px-5 font-mono text-sm font-bold text-white">
+                    Alt
+                  </kbd>
+                  <span className="font-mono text-lg font-bold text-[#506685]">+</span>
+                  <kbd
+                    style={{ animationDelay: "0.12s" }}
+                    className="gw-kbd-press inline-flex h-14 items-center justify-center rounded-2xl border border-[#1955e9] bg-gradient-to-b from-[#3379fd] to-[#1554ed] px-9 font-mono text-sm font-bold text-white"
+                  >
+                    Space
+                  </kbd>
+                </div>
+
+                <div className="mt-8 flex items-center gap-4 rounded-2xl border border-white bg-white/90 px-5 py-3 shadow-md">
+                  <Zap className="h-5 w-5 text-[#1955e9]" />
+                  <div className="text-left">
+                    <div className="text-xs font-bold text-[#101d35]">
+                      Cursor teleported 2,140 px
+                    </div>
+                    <div className="font-mono text-[11px] text-[#506685]">
+                      Monitor 1 → Monitor 2 in 7.8 ms
+                    </div>
