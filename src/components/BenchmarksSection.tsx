@@ -212,3 +212,57 @@ export function BenchmarksSection() {
                               ? "bg-gradient-to-r from-[#65b5ff] to-[#478bff]"
                               : "bg-[#9dafca]"
                         }`}
+                        style={{
+                          width: `${Math.min(100, (bar.deg / maxDeg) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 border-t border-[#233b641a] pt-4 font-mono text-[11px] text-[#506685]">
+                {data.meta}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 3-Column Expandable Upgrades Strip (`.sw-upgrades`) */}
+        <div className="mt-10 grid divide-y divide-[#233b6426] border-y border-[#233b6426] md:grid-cols-3 md:divide-x md:divide-y-0">
+          {UPGRADES.map((u, idx) => {
+            const isOpen = openUpgrade === idx;
+            return (
+              <div key={u.title} className="p-6 first:pl-2 md:first:pl-0">
+                <button
+                  type="button"
+                  onClick={() => setOpenUpgrade(isOpen ? null : idx)}
+                  className="flex w-full items-start justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div>
+                    <h3 className="text-[16px] font-semibold tracking-[-0.025em] text-[#101d35]">
+                      {u.title}
+                    </h3>
+                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#405373]">
+                      {u.short}
+                    </p>
+                  </div>
+                  <ChevronDown
+                    className={`mt-1 h-4 w-4 shrink-0 text-[#506685] transition-transform duration-200 ${
+                      isOpen ? "rotate-180 text-[#1955e9]" : ""
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <p className="gw-arrive mt-3 border-t border-[#233b641a] pt-3 text-[13px] leading-relaxed text-[#354970]">
+                    {u.detail}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
