@@ -145,3 +145,40 @@ export function HowItWorksSection() {
                     <div className="font-mono text-[11px] text-[#506685]">
                       Monitor 1 → Monitor 2 in 7.8 ms
                     </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Scene 3: Floating Notch + Live Thermal UX Heatmap Card */}
+            {active === 2 && (
+              <div className="gw-arrive w-full max-w-xs">
+                <div className="overflow-hidden rounded-2xl border border-white bg-white/95 shadow-xl">
+                  <div className="flex justify-center bg-[#f4f9ff] pb-2">
+                    <div className="flex h-7 items-center gap-2 rounded-b-xl bg-[#060708] px-3.5 font-mono text-[10px] text-[#83c6ff]">
+                      <Eye className="h-3 w-3" />
+                      UX HEATMAP · 18 FIXATIONS
+                    </div>
+                  </div>
+                  <div className="relative p-5">
+                    <div className="h-3 w-2/3 rounded bg-slate-200" />
+                    <div className="mt-2 h-2.5 w-5/6 rounded bg-slate-100" />
+                    <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#1955e9] px-3.5 py-1.5 text-[11px] font-semibold text-white">
+                      <Flame className="h-3 w-3" /> Start Free Trial
+                    </div>
+                    {/* Glowing thermal spot */}
+                    <div className="pointer-events-none absolute left-14 top-12 h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(239,68,68,0.75)_0%,rgba(245,158,11,0.45)_45%,transparent_75%)] blur-[2px]" />
+                    <div className="pointer-events-none absolute right-10 top-6 h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.65)_0%,rgba(6,182,212,0.3)_55%,transparent_75%)] blur-[2px]" />
+                  </div>
+                </div>
+                <p className="mt-5 text-center font-mono text-xs font-semibold text-[#1955e9]">
+                  EXPORT THERMAL PNG + SCANPATH JSON
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
