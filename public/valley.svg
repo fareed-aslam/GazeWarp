@@ -43,3 +43,26 @@
 
   <!-- Soft drifting cloud wisps -->
   <g filter="url(#softBlur)" opacity="0.65">
+    <ellipse cx="290" cy="210" rx="260" ry="44" fill="#ffffff"/>
+    <ellipse cx="1280" cy="190" rx="280" ry="48" fill="#ffffff"/>
+    <ellipse cx="820" cy="310" rx="340" ry="38" fill="#f3faff"/>
+  </g>
+
+  <!-- Far pale alpine peaks -->
+  <path d="M0 540 L140 430 L290 475 L460 365 L640 445 L830 350 L1020 435 L1190 360 L1380 445 L1510 395 L1600 440 L1600 900 L0 900 Z" fill="url(#ridge1)"/>
+
+  <!-- Atmospheric valley mist band 1 -->
+  <rect y="420" width="1600" height="170" fill="url(#mist)"/>
+
+  <!-- Mid mountain range -->
+  <path d="M0 595 L110 510 L260 545 L410 465 L590 540 L740 485 L920 555 L1120 460 L1310 535 L1470 470 L1600 520 L1600 900 L0 900 Z" fill="url(#ridge2)"/>
+
+  <!-- Valley mist band 2 -->
+  <rect y="510" width="1600" height="160" fill="url(#mist)" opacity="0.8"/>
+
+  <!-- Foreground pine-line ridges -->
+  <path d="M0 660 L150 590 L330 640 L520 585 L710 650 L890 595 L1080 655 L1270 580 L1450 635 L1600 595 L1600 900 L0 900 Z" fill="url(#ridge3)"/>
+
+  <!-- Deep foreground valley floor -->
+  <path d="M0 745 L210 695 L430 745 L670 705 L930 760 L1180 695 L1410 740 L1600 700 L1600 900 L0 900 Z" fill="url(#ridge4)"/>
+</svg>
