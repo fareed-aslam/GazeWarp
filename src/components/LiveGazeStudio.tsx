@@ -469,3 +469,121 @@ export function LiveGazeStudio() {
 
         const stream = await navigator.mediaDevices.getUserMedia({
           video: videoConstraints,
+          audio: false,
+        });
+
+        const activeTrack = stream.getVideoTracks()[0];
+        const actualDeviceId = activeTrack?.getSettings().deviceId ?? targetDevice ?? "";
+        if (actualDeviceId) setSelectedDeviceId(actualDeviceId);
+        refreshVideoDevices();
+
+        await attachStreamToLandmarker(
+          stream,
+          "laptop",
+          Boolean(overrideDeviceId && overrideDeviceId !== selectedDeviceId)
+        );
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Could not access webcam. Check browser camera permissions.";
+        setCamError(msg);
+        stopWebcam();
+      }
+    },
+    [selectedDeviceId, refreshVideoDevices, attachStreamToLandmarker, stopWebcam]
+  );
+
+  // Handle incoming P2P WebRTC Phone Camera Stream
+  const handlePhoneStreamReady = useCallback(
+    async (
+      stream: MediaStream,
+      pc: RTCPeerConnection,
+      roomCode: string
+    ) => {
+      setCamError(null);
+      setSource("loading-webcam");
+
+      if (phonePcRef.current) {
+        phonePcRef.current.close();
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+      }
+
+      phonePcRef.current = pc;
+      activePhoneRoomRef.current = roomCode;
+
+      pc.onconnectionstatechange = () => {
+        if (
+          pc.connectionState === "disconnected" ||
+          pc.connectionState === "failed" ||
+          pc.connectionState === "closed"
+        ) {
+          setCamError("Phone camera stream disconnected.");
+          stopWebcam();
+        }
+      };
+
+      try {
+        // Switching to a phone lens changes camera angle, so trigger fresh 9-point calibration
+        await attachStreamToLandmarker(stream, "phone", true);
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : "Failed to start MediaPipe on phone feed.";
+        setCamError(msg);
+        stopWebcam();
+      }
+    },
+    [attachStreamToLandmarker, stopWebcam]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (phonePcRef.current) phonePcRef.current.close();
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+      }
+    };
+  }, []);
+
+  // Main real-time webcam inference loop (ZERO React setState per frame!)
+  useEffect(() => {
+    if (source !== "webcam") return;
+
+    let active = true;
+    let frameCount = 0;
+    let fpsStart = performance.now();
+    let lastVideoTime = -1;
+    let lastUiEmit = 0;
+    let lastCalUiEmit = 0;
+    const TARGET_CLEAN_FRAMES = 18;
+    const SETTLE_MS = 220;
+
+    const tick = () => {
+      if (!active) return;
+
+      const video = videoRef.current;
+      const landmarker = landmarkerRef.current;
+
+      if (
+        video &&
+        landmarker &&
+        video.readyState >= 2 &&
+        video.videoWidth > 0 &&
+        video.videoHeight > 0
+      ) {
+        const now = performance.now();
+        if (video.currentTime !== lastVideoTime) {
+          lastVideoTime = video.currentTime;
+          const t0 = performance.now();
+          const result = landmarker.detectForVideo(video, now);
+          const inferMs = performance.now() - t0;
+
+          const feat = extractGazeFeatures(result, now);
+          if (!feat && isCalibratingRef.current) {
+            if (now - lastCalUiEmit > 160) {
+              lastCalUiEmit = now;
+              setCalFaceLocked(false);
+            }
