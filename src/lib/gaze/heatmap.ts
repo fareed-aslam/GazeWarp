@@ -109,3 +109,40 @@ export function renderUXHeatmap(
         data[p + 2] = b;
         data[p + 3] = Math.round(a * opacityMul);
       }
+
+      offCtx.putImageData(img, 0, 0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(offscreen, 0, 0, w, h);
+      ctx.restore();
+    }
+  }
+
+  if (options.showScanpath) {
+    const path = fixations.slice(0, 18);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(37, 99, 235, 0.88)";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    path.forEach((f, idx) => {
+      const px = f.x * w;
+      const py = f.y * h;
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    path.forEach((f, idx) => {
+      const px = f.x * w;
+      const py = f.y * h;
+      const r = Math.max(11, Math.min(22, 10 + f.durationMs / 95));
+
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "#60a5fa";
