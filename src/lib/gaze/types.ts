@@ -27,3 +27,32 @@ export interface CalibrationSample {
   pointIndex: number;
   source: "explicit" | "implicit-click";
   timestamp: number;
+}
+
+export interface CalibrationMetrics {
+  isCalibrated: boolean;
+  explicitSamples: number;
+  implicitSamples: number;
+  meanErrorPx: number;
+  angularErrorDeg: number;
+  qualityLabel: "Excellent" | "Good" | "Fair" | "Uncalibrated";
+}
+
+export interface GazePoint {
+  x: number; // normalized [0, 1]
+  y: number; // normalized [0, 1]
+  rawX: number;
+  rawY: number;
+  timestamp: number;
+  velocity: number; // normalized units per sec
+  state: "fixation" | "saccade" | "blink-hold";
+}
+
+export interface Fixation {
+  id: number;
+  x: number; // normalized [0, 1]
+  y: number; // normalized [0, 1]
+  startTime: number;
+  durationMs: number;
+  sampleCount: number;
+}
