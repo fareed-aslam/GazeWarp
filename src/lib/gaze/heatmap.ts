@@ -146,3 +146,40 @@ export function renderUXHeatmap(
       ctx.fill();
       ctx.lineWidth = 2.2;
       ctx.strokeStyle = "#60a5fa";
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 11px ui-sans-serif, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(idx + 1), px, py);
+    });
+    ctx.restore();
+  }
+}
+
+export function computeUXZoneMetrics(
+  fixations: Fixation[],
+  zones: UXZoneDefinition[],
+  sessionStartMs: number
+): UXZoneMetric[] {
+  const totalDwell = Math.max(
+    1,
+    fixations.reduce((acc, f) => acc + Math.max(100, f.durationMs), 0)
+  );
+
+  return zones.map((z) => {
+    let dwell = 0;
+    let count = 0;
+    let ttffMs: number | null = null;
+
+    for (const f of fixations) {
+      const inside =
+        f.x >= z.x && f.x <= z.x + z.w && f.y >= z.y && f.y <= z.y + z.h;
+      if (inside) {
+        count += 1;
+        dwell += Math.max(100, f.durationMs);
+        if (ttffMs === null) {
+          ttffMs = Math.max(0, Math.round(f.startTime - sessionStartMs));
+        }
+      }
