@@ -1647,3 +1647,121 @@ native.setCursorPos(px, py);`}
                           <>
                             <Square className="h-3 w-3" /> Stop
                           </>
+                        ) : (
+                          <>
+                            <Play className="h-3 w-3" /> Record
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowHeatmapLayer((v) => !v)}
+                        className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                          showHeatmapLayer
+                            ? "border-orange-500/40 bg-orange-500/15 text-orange-600"
+                            : "border-current/15 opacity-60"
+                        }`}
+                      >
+                        Thermal
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowScanpathLayer((v) => !v)}
+                        className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                          showScanpathLayer
+                            ? "border-[#1955e9]/40 bg-[#1955e9]/15 text-[#1955e9]"
+                            : "border-current/15 opacity-60"
+                        }`}
+                      >
+                        Scanpath
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="range"
+                        min={0.25}
+                        max={1}
+                        step={0.05}
+                        value={heatmapOpacity}
+                        onChange={(e) => setHeatmapOpacity(Number(e.target.value))}
+                        className="w-14 accent-[#1955e9]"
+                      />
+                      <button
+                        type="button"
+                        onClick={exportHeatmapPng}
+                        className="inline-flex items-center gap-1 rounded-full border border-current/15 px-2.5 py-1 text-[11px] font-semibold hover:border-[#1955e9] cursor-pointer"
+                      >
+                        <Download className="h-3 w-3" /> PNG
+                      </button>
+                      <button
+                        type="button"
+                        onClick={exportUXJson}
+                        className="rounded-full border border-current/15 px-2.5 py-1 text-[11px] font-semibold hover:border-[#1955e9] cursor-pointer"
+                      >
+                        JSON
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* AOI Report */}
+                <div className={`flex flex-col justify-between rounded-2xl border p-4 lg:col-span-4 ${panelBg}`}>
+                  <div>
+                    <div className="flex items-center justify-between border-b border-current/10 pb-2.5">
+                      <h4 className="text-xs font-bold">Attention &amp; TTFF</h4>
+                      <span className="font-mono text-[10px] text-[#1955e9]">
+                        {fixations.length} fixations
+                      </span>
+                    </div>
+                    <div className="mt-3 space-y-3">
+                      {zoneMetrics.map((z) => (
+                        <div key={z.id}>
+                          <div className="flex justify-between text-[11px]">
+                            <span className="font-semibold">{z.label}</span>
+                            <span className="font-mono text-[#1955e9]">
+                              {z.attentionPct}%{" "}
+                              <span className={`text-[9px] ${mutedText}`}>
+                                {z.ttffMs !== null ? `${(z.ttffMs / 1000).toFixed(1)}s` : "—"}
+                              </span>
+                            </span>
+                          </div>
+                          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#eaf0fa]">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#3178ff] to-[#103fdc] transition-all duration-300"
+                              style={{ width: `${Math.max(4, z.attentionPct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUxSessionStart(Date.now() - 5500);
+                      setFixations(createSampleUXFixations(Date.now() - 5500));
+                    }}
+                    className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-current/15 py-1.5 text-[11px] font-semibold hover:border-[#1955e9] cursor-pointer"
+                  >
+                    <RefreshCw className="h-3 w-3" /> Reset Sample Scan
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* MODE 4: EYE-CARE & LIVE ACCURACY DIAGNOSTICS */}
+            {mode === "eyecare" && (
+              <div className="grid gap-3.5 lg:grid-cols-12">
+                <div className={`rounded-2xl border p-3.5 lg:col-span-5 ${panelBg}`}>
+                  <div className="flex items-center justify-between pb-2.5 text-xs font-bold">
+                    <span>Iris &amp; Skull Bridge Feed</span>
+                    <span className="font-mono text-[10px] text-emerald-600">LOCAL RAM</span>
+                  </div>
+                  <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-[#0e1726]">
+                    {source === "webcam" ? (
+                      <canvas
+                        ref={previewCanvasRef}
+                        width={360}
+                        height={270}
+                        className="h-full w-full object-cover"
