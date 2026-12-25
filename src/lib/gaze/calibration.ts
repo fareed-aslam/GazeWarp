@@ -47,3 +47,52 @@ interface FittedModel {
   mean: number[];
   std: number[];
   wx: number[];
+  wy: number[];
+}
+
+function fitRidge(samples: CalibrationSample[], lambda: number): FittedModel | null {
+  if (samples.length < 5) return null;
+  const dim = samples[0].features.length;
+  const mean = new Array(dim).fill(0);
+  const std = new Array(dim).fill(0);
+
+  let totalWeight = 0;
+  for (const s of samples) {
+    totalWeight += s.weight;
+    for (let j = 0; j < dim; j++) mean[j] += s.features[j] * s.weight;
+  }
+  for (let j = 0; j < dim; j++) mean[j] /= totalWeight;
+
+  for (const s of samples) {
+    for (let j = 0; j < dim; j++) {
+      const diff = s.features[j] - mean[j];
+      std[j] += diff * diff * s.weight;
+    }
+  }
+  for (let j = 0; j < dim; j++) {
+    std[j] = Math.sqrt(std[j] / totalWeight);
+    if (std[j] < 1e-6) std[j] = 1.0;
+  }
+
+  const p = dim + 1;
+  const XtX: number[][] = Array.from({ length: p }, () => new Array(p).fill(0));
+  const XtYx = new Array(p).fill(0);
+  const XtYy = new Array(p).fill(0);
+
+  for (const s of samples) {
+    const z = new Array(p);
+    z[0] = 1.0;
+    for (let j = 0; j < dim; j++) z[j + 1] = (s.features[j] - mean[j]) / std[j];
+
+    const w = s.weight;
+    for (let r = 0; r < p; r++) {
+      const wzr = w * z[r];
+      XtYx[r] += wzr * s.targetX;
+      XtYy[r] += wzr * s.targetY;
+      for (let c = r; c < p; c++) XtX[r][c] += wzr * z[c];
+    }
+  }
+
+  for (let r = 0; r < p; r++) {
+    for (let c = 0; c < r; c++) XtX[r][c] = XtX[c][r];
+    XtX[r][r] += r > 0 ? lambda : 1e-6;
