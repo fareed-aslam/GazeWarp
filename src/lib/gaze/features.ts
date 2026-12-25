@@ -111,3 +111,41 @@ export function extractGazeFeatures(
   const lm = result.faceLandmarks?.[0];
   if (!lm || lm.length < 478) {
     return null;
+  }
+
+  const headPose = extractHeadPose(result, lm);
+
+  const left = computeRigidIris(lm[33], lm[133], lm[159], lm[145], lm[468]);
+  const right = computeRigidIris(lm[362], lm[263], lm[386], lm[374], lm[473]);
+
+  const avgX = (left.x + right.x) * 0.5;
+  const avgY = (left.y + right.y) * 0.5;
+  const earAvg = (left.ear + right.ear) * 0.5;
+
+  // Rigid skull reference: iris Y relative to inner-corner bridge (133-362) & nose bridge (168)
+  const iod = headPose.depth;
+  const bridgeY = (lm[133].y + lm[362].y + lm[168].y) / 3;
+  const irisMidY = (lm[468].y + lm[473].y) * 0.5;
+  const skullY = clamp((irisMidY - bridgeY) / iod, -0.6, 0.6);
+
+  const cats = result.faceBlendshapes?.[0]?.categories;
+  const blinkScore =
+    (getBlendshape(cats, "eyeBlinkLeft") + getBlendshape(cats, "eyeBlinkRight")) * 0.5;
+
+  const lookHoriz =
+    (getBlendshape(cats, "eyeLookInLeft") -
+      getBlendshape(cats, "eyeLookOutLeft") +
+      getBlendshape(cats, "eyeLookOutRight") -
+      getBlendshape(cats, "eyeLookInRight")) *
+    0.5;
+
+  const lookVert =
+    (getBlendshape(cats, "eyeLookDownLeft") -
+      getBlendshape(cats, "eyeLookUpLeft") +
+      getBlendshape(cats, "eyeLookDownRight") -
+      getBlendshape(cats, "eyeLookUpRight")) *
+    0.5;
+
+  const faceCenterX = lm[1].x - 0.5;
+  const faceCenterY = lm[1].y - 0.5;
+
