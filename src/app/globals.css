@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --paper: #f9fcff;
+  --ink: #101d35;
+  --accent: #1955e9;
+  --sky-panel: radial-gradient(ellipse 65% 95% at 50% 100%, #ffffff87, transparent),
+    linear-gradient(115deg, #def2ff, #c8ebff 70%, #d8e7ff);
+}
+
+html {
+  background: var(--paper);
+  scrollbar-color: #98b1d6 #e8f4ff;
+}
+
+.gw-root {
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.gw-root ::selection {
+  color: #0b327d;
+  background: #b6d8ff;
+}
+
+.gw-root :focus-visible {
+  outline: 3px solid #1955e9;
+  outline-offset: 4px;
+}
+
+.gw-serif {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  color: #1955e9;
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Exact Kespora-style Atmospheric Hero Backdrop */
+.gw-landscape {
+  position: relative;
+  overflow: hidden;
+  background-color: #c8ebff;
+  background-image:
+    linear-gradient(#0000 80%, #07224cbd 100%),
+    radial-gradient(44% 49% at 50% 28%, #ffffff8c, #0000),
+    linear-gradient(#c8ebffdd, #d4efff70 36%, #4492ff14 68%, #0000),
+    url("/valley.svg");
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.gw-sky-panel {
+  background: var(--sky-panel);
+}
+
+.gw-compare-bg {
+  background: linear-gradient(180deg, #eef8ff, #ffffff 36%, #f9fcff);
+}
+
+.gw-results-card {
+  background:
+    linear-gradient(170deg, #f4fbffe8, #d2edffec 58%, #badcffaa),
+    url("/valley.svg") 50% / cover no-repeat;
+  border-radius: 36px;
+  box-shadow: inset 0 0 0 1px #326acc1a;
+}
+
+.gw-chart-card {
