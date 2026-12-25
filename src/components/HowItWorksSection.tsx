@@ -34,3 +34,40 @@ export function HowItWorksSection() {
   return (
     <section id="how-it-works" className="mx-auto max-w-[1192px] px-5 py-24">
       <div className="grid items-center gap-12 lg:grid-cols-12">
+        {/* Left: Auto-Advancing 6.5s Kespora-style Step Accordion */}
+        <div className="lg:col-span-6">
+          <div className="gw-kicker">How it works</div>
+          <h2 className="mt-4 text-[clamp(42px,4.55vw,66px)] font-[530] leading-[1.06] tracking-[-0.068em] text-[#101d35]">
+            Three steps to{" "}
+            <em className="gw-serif">effortless</em> control.
+          </h2>
+
+          <div className="mt-10 divide-y divide-[#233b6426] border-y border-[#233b6426]">
+            {STEPS.map((step, idx) => {
+              const isActive = active === idx;
+              return (
+                <button
+                  key={step.num}
+                  type="button"
+                  onClick={() => setActive(idx)}
+                  className="relative block w-full py-6 text-left transition cursor-pointer"
+                >
+                  <div className="flex items-baseline gap-4">
+                    <span
+                      className={`font-mono text-xs font-bold ${
+                        isActive ? "text-[#1955e9]" : "text-[#546887]"
+                      }`}
+                    >
+                      {step.num}
+                    </span>
+                    <div className="flex-1">
+                      <h3
+                        className={`text-xl font-semibold tracking-[-0.03em] transition ${
+                          isActive ? "text-[#101d35]" : "text-[#546887] hover:text-[#101d35]"
+                        }`}
+                      >
+                        {step.title}
+                      </h3>
+                      {isActive && (
+                        <p className="gw-arrive mt-2.5 text-[15px] leading-relaxed text-[#405373]">
+                          {step.desc}
