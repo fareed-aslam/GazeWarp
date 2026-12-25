@@ -120,3 +120,44 @@ export class GazeSignalProcessor {
       }
     }
 
+    let velocity = 0;
+    if (this.lastPoint) {
+      const dt = Math.max(0.004, (timestampMs - this.lastPoint.timestamp) / 1000);
+      velocity = Math.hypot(x - this.lastPoint.x, y - this.lastPoint.y) / dt;
+    }
+
+    const isSaccade = velocity > this.velocityThreshold;
+    const point: GazePoint = {
+      x,
+      y,
+      rawX,
+      rawY,
+      timestamp: timestampMs,
+      velocity,
+      state: isSaccade ? "saccade" : "fixation",
+    };
+
+    let completedFixation: Fixation | null = null;
+
+    if (!isSaccade) {
+      if (!this.activeFixation) {
+        this.activeFixation = {
+          id: ++this.fixationCounter,
+          x,
+          y,
+          startTime: timestampMs,
+          durationMs: 0,
+          sampleCount: 1,
+        };
+      } else {
+        const distFromCenter = Math.hypot(
+          x - this.activeFixation.x,
+          y - this.activeFixation.y
+        );
+        if (distFromCenter < 0.065) {
+          const n = this.activeFixation.sampleCount + 1;
+          this.activeFixation.x = (this.activeFixation.x * (n - 1) + x) / n;
+          this.activeFixation.y = (this.activeFixation.y * (n - 1) + y) / n;
+          this.activeFixation.sampleCount = n;
+          this.activeFixation.durationMs = timestampMs - this.activeFixation.startTime;
+        } else {
