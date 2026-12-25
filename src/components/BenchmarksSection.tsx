@@ -158,3 +158,57 @@ export function BenchmarksSection() {
               </span>
               <div className="mt-2 text-[clamp(74px,8.5vw,124px)] font-[530] leading-[0.95] tracking-[-0.06em] text-[#1955e9]">
                 {data.headlineStat}
+              </div>
+              <div className="mt-2 font-mono text-sm font-semibold text-[#101d35]">
+                {data.headlineUnit}
+              </div>
+              <p className="mt-4 text-[15px] leading-relaxed text-[#273f63]">
+                {data.finding}
+              </p>
+            </div>
+
+            {/* Right: White Frosted Inner Chart Card (`.sw-chart`) */}
+            <div className="gw-chart-card p-6 lg:col-span-7 sm:p-7">
+              <div className="flex items-center justify-between border-b border-[#233b641a] pb-4">
+                <h3 className="text-[15px] font-bold text-[#101d35]">
+                  Angular Error · {data.label}
+                </h3>
+                <span className="font-mono text-[11px] text-[#506685]">
+                  Lower is better
+                </span>
+              </div>
+
+              <div className="mt-6 space-y-5">
+                {data.bars.map((bar) => (
+                  <div key={bar.name}>
+                    <div className="mb-1.5 flex items-center justify-between text-[13px] font-medium">
+                      <span
+                        className={
+                          bar.highlight
+                            ? "font-bold text-[#101d35]"
+                            : "text-[#405373]"
+                        }
+                      >
+                        {bar.name}
+                      </span>
+                      <span
+                        className={`font-mono text-xs font-semibold ${
+                          bar.highlight
+                            ? "text-[#1955e9]"
+                            : bar.reference
+                              ? "text-emerald-700"
+                              : "text-[#506685]"
+                        }`}
+                      >
+                        {bar.deg.toFixed(2)}° (~{bar.px}px)
+                      </span>
+                    </div>
+                    <div className="h-[10px] w-full overflow-hidden rounded-[10px] bg-[#eaf0fa]">
+                      <div
+                        className={`h-full rounded-[10px] transition-all duration-500 ease-[cubic-bezier(0.22,0.68,0.24,1)] ${
+                          bar.highlight
+                            ? "bg-gradient-to-r from-[#3178ff] to-[#103fdc]"
+                            : bar.reference
+                              ? "bg-gradient-to-r from-[#65b5ff] to-[#478bff]"
+                              : "bg-[#9dafca]"
+                        }`}
