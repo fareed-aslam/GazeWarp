@@ -38,3 +38,44 @@ export class OneEuroFilter1D {
     this.beta = beta;
     this.dCutoff = dCutoff;
   }
+
+  private alpha(cutoff: number, dt: number): number {
+    const tau = 1.0 / (2 * Math.PI * cutoff);
+    return 1.0 / (1.0 + tau / Math.max(dt, 1e-4));
+  }
+
+  filter(value: number, timestampMs: number): number {
+    if (this.lastTime === null) {
+      this.lastTime = timestampMs;
+      this.dxFilter.filter(0, 1.0);
+      return this.xFilter.filter(value, 1.0);
+    }
+
+    const dt = Math.max(0.004, (timestampMs - this.lastTime) / 1000);
+    this.lastTime = timestampMs;
+
+    const dx = (value - this.xFilter.last()) / dt;
+    const edx = this.dxFilter.filter(dx, this.alpha(this.dCutoff, dt));
+    const cutoff = this.minCutoff + this.beta * Math.abs(edx);
+
+    return this.xFilter.filter(value, this.alpha(cutoff, dt));
+  }
+
+  reset(): void {
+    this.lastTime = null;
+    this.xFilter.reset();
+    this.dxFilter.reset();
+  }
+}
+
+/**
+ * 2D One-Euro smoothing + micro-deadband anti-shiver + Blink-Hold + I-VT Fixations.
+ */
+export class GazeSignalProcessor {
+  private filterX: OneEuroFilter1D;
+  private filterY: OneEuroFilter1D;
+  private lastPoint: GazePoint | null = null;
+
+  private activeFixation: Fixation | null = null;
+  private fixationCounter = 0;
+  private velocityThreshold = 0.72;
