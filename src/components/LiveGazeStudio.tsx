@@ -704,3 +704,121 @@ export function LiveGazeStudio() {
             };
 
             paintReticleDirect(stageX, stageY, vpPoint.x, vpPoint.y);
+
+            if (vpFix && isRecordingUXRef.current && modeRef.current === "heatmap" && rect) {
+              const fx = Math.max(
+                0,
+                Math.min(1, (vpFix.x * window.innerWidth - rect.left) / rect.width)
+              );
+              const fy = Math.max(
+                0,
+                Math.min(1, (vpFix.y * window.innerHeight - rect.top) / rect.height)
+              );
+              setFixations((prev) => [...prev.slice(-120), { ...vpFix, x: fx, y: fy }]);
+            }
+
+            const blinkStats = blinkTrackerRef.current.update(feat.isBlinking, now);
+
+            // Draw mirrored landmark preview ONLY when Eye-Care tab is visible
+            const pCanvas = previewCanvasRef.current;
+            if (pCanvas && modeRef.current === "eyecare") {
+              const ctx = pCanvas.getContext("2d");
+              if (ctx) {
+                const pw = pCanvas.width;
+                const ph = pCanvas.height;
+                ctx.save();
+                ctx.scale(-1, 1);
+                ctx.drawImage(video, -pw, 0, pw, ph);
+                ctx.restore();
+
+                const lms = result.faceLandmarks?.[0];
+                if (lms && lms.length >= 478) {
+                  ctx.fillStyle = "#83c6ff";
+                  for (const idx of [33, 133, 159, 145, 362, 263, 386, 374, 168]) {
+                    ctx.beginPath();
+                    ctx.arc((1 - lms[idx].x) * pw, lms[idx].y * ph, 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  for (const irisIdx of [468, 473]) {
+                    const ix = (1 - lms[irisIdx].x) * pw;
+                    const iy = lms[irisIdx].y * ph;
+                    ctx.beginPath();
+                    ctx.arc(ix, iy, 6, 0, Math.PI * 2);
+                    ctx.strokeStyle = "#1955e9";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.arc(ix, iy, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                }
+              }
+            }
+
+            frameCount++;
+            if (now - lastUiEmit > 240) {
+              const elapsedSec = Math.max(0.1, (now - fpsStart) / 1000);
+              const fps = Math.round(frameCount / elapsedSec);
+              if (elapsedSec > 1.5) {
+                frameCount = 0;
+                fpsStart = now;
+              }
+              lastUiEmit = now;
+
+              const pane =
+                stageX < 0.34
+                  ? "VS Code · features.ts"
+                  : stageX < 0.68
+                    ? "Browser · localhost:3005"
+                    : "Terminal & Logs";
+
+              setGazeUi({
+                x: stageX,
+                y: stageY,
+                velocity: vpPoint.velocity,
+                state: vpPoint.state,
+                pane,
+              });
+              setTelemetry({
+                fps: Math.min(60, Math.max(1, fps)),
+                inferenceMs: Number(inferMs.toFixed(1)),
+                blinksPerMin: blinkStats.blinksPerMin,
+                totalBlinks: blinkStats.totalBlinks,
+                strainStatus: blinkStats.strainStatus,
+                headPose: feat.headPose,
+                confidence: feat.confidence,
+                isBlinking: feat.isBlinking,
+              });
+            }
+          }
+        }
+      }
+
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      active = false;
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [source, paintReticleDirect]);
+
+  // Simulated Eyes loop (zero React re-renders per frame!)
+  useEffect(() => {
+    if (source !== "simulated") return;
+
+    let active = true;
+    let wpIndex = 0;
+    let wpStart = performance.now();
+    let lastSimTime = wpStart;
+    let lastUiEmit = 0;
+    let curX = 0.48;
+    let curY = 0.42;
+
+    const step = (now: number) => {
+      if (!active) return;
+
+      const path = SIM_WAYPOINTS[modeRef.current];
+      const [tx, ty, holdMs] = path[wpIndex % path.length];
