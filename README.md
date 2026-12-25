@@ -136,3 +136,49 @@ npm run start
 4. GazeWarp automatically hands off the live P2P phone feed into **9-Point Calibration** with a live mini preview so you can verify eye lock immediately.
 
 ---
+
+## Project Structure
+
+```text
+├── public/
+│   └── valley.svg                  # Custom atmospheric alpine backdrop
+├── docs/screenshots/               # High-res README screenshots
+└── src/
+    ├── app/
+    │   ├── layout.tsx              # DM Sans + Instrument Serif + JetBrains Mono
+    │   ├── globals.css             # Editorial tokens, frosted glass & keyframes
+    │   ├── page.tsx                # Hero, studio & landing sections
+    │   ├── phone/page.tsx          # Mobile-first WebRTC camera sender
+    │   └── api/
+    │       ├── lan-info/route.ts   # LAN IP detection + auto Cloudflare HTTPS tunnel
+    │       └── phone-signal/       # In-memory local WebRTC SDP/ICE signaling
+    ├── components/
+    │   ├── Navbar.tsx              # Transparent editorial header & mobile popover
+    │   ├── LiveGazeStudio.tsx      # 60 FPS zero-rerender studio + 9-pt calibration
+    │   ├── PhoneCameraModal.tsx    # QR pairing bridge + USB/virtual cam picker
+    │   ├── BenchmarksSection.tsx   # Interactive condition switcher & upgrades strip
+    │   ├── HowItWorksSection.tsx   # 6.5s auto-advancing walkthrough + visual stage
+    │   └── ArchitectureAndFaq.tsx  # Sky features band, desktop roadmap & FAQ
+    └── lib/
+        ├── tunnel.ts               # Managed cloudflared quick-tunnel singleton
+        └── gaze/
+            ├── types.ts            # Gaze, fixation, telemetry & AOI interfaces
+            ├── features.ts         # 14-dim rigid-skull MediaPipe feature extractor
+            ├── calibration.ts      # Weighted Ridge + Leave-One-Dot-Out CV + Click-Cal
+            ├── filters.ts          # 1€ Adaptive Filter + I-VT + BlinkRateTracker
+            └── heatmap.ts          # Gaussian KDE thermal renderer + TTFF analytics
+```
+
+---
+
+## Roadmap
+
+- [x] **Phase 1 — Live Browser Studio (v0.1):** 14-dim rigid-skull MediaPipe engine, LODO-CV 9-point calibration, Implicit Click-to-Calibrate, 60 FPS zero-rerender reticle, Gaze-Warp, Auto-Scroll, UX Heatmap & Scanpath Lab, Trusted HTTPS QR Phone Camera Bridge.
+- [ ] **Phase 2 — Native Windows 11 Desktop Engine (Tauri v2 + Rust):** System-wide `Alt + Space` Win32 `SetCursorPos` warp across VS Code / Chrome / Figma / dual monitors, global wheel Auto-Scroll, and 60 FPS DXGI Desktop Duplication UX Heatmaps (~25 MB offline installer).
+- [ ] **Phase 3 — Pro DL Gaze Backbone:** Optional quantized ONNX INT8 eye-patch neural encoder (`MobileOne-Gaze` / `L2CS-Net`) for sub-1.0° accuracy in dim lighting.
+
+---
+
+## License
+
+MIT © [Fareed Aslam](https://github.com/fareed-aslam)
