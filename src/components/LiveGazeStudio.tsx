@@ -587,3 +587,120 @@ export function LiveGazeStudio() {
               lastCalUiEmit = now;
               setCalFaceLocked(false);
             }
+          }
+
+          // Always paint mini live preview during calibration so user sees Phone/Laptop feed
+          const cCanvas = calPreviewCanvasRef.current;
+          if (cCanvas && isCalibratingRef.current) {
+            const cCtx = cCanvas.getContext("2d");
+            if (cCtx) {
+              const cw = cCanvas.width;
+              const ch = cCanvas.height;
+              cCtx.save();
+              cCtx.scale(-1, 1);
+              cCtx.drawImage(video, -cw, 0, cw, ch);
+              cCtx.restore();
+              if (feat) {
+                const lms = result.faceLandmarks?.[0];
+                if (lms && lms.length >= 478) {
+                  for (const irisIdx of [468, 473]) {
+                    cCtx.beginPath();
+                    cCtx.arc((1 - lms[irisIdx].x) * cw, lms[irisIdx].y * ch, 4, 0, Math.PI * 2);
+                    cCtx.strokeStyle = "#34d399";
+                    cCtx.lineWidth = 1.8;
+                    cCtx.stroke();
+                  }
+                }
+              }
+            }
+          }
+
+          if (feat) {
+            latestFeatureRef.current = feat;
+
+            // Valid-frame gated calibration: only records clean, settled, non-blinking frames!
+            if (isCalibratingRef.current) {
+              if (now - lastCalUiEmit > 120) {
+                setCalFaceLocked(true);
+              }
+              if (!feat.isBlinking && now - calSettleStartRef.current >= SETTLE_MS) {
+                calCaptureFramesRef.current.push(feat.features);
+                const count = calCaptureFramesRef.current.length;
+                const pct = Math.min(100, Math.round((count / TARGET_CLEAN_FRAMES) * 100));
+
+                if (now - lastCalUiEmit > 45 || count >= TARGET_CLEAN_FRAMES) {
+                  lastCalUiEmit = now;
+                  setCalProgress(pct);
+                }
+
+                if (count >= TARGET_CLEAN_FRAMES) {
+                  const idx = calIndexRef.current;
+                  const pt = CALIBRATION_POINTS[idx];
+                  calibratorRef.current.addExplicitPointBatch(
+                    idx,
+                    pt.x,
+                    pt.y,
+                    calCaptureFramesRef.current
+                  );
+                  calCaptureFramesRef.current = [];
+                  calSettleStartRef.current = now;
+
+                  if (idx + 1 < CALIBRATION_POINTS.length) {
+                    setCalIndex(idx + 1);
+                    setCalProgress(0);
+                  } else {
+                    const metrics = calibratorRef.current.fit(
+                      window.innerWidth,
+                      window.innerHeight,
+                      true
+                    );
+                    setCalMetrics(metrics);
+                    processorRef.current.reset();
+                    setIsCalibrating(false);
+                  }
+                }
+              }
+            }
+
+            // Predict viewport gaze
+            let vpX = Math.max(
+              0.02,
+              Math.min(0.98, 0.5 - feat.rawIrisAvg.x * 2.1 - feat.headPose.yaw * 0.65)
+            );
+            let vpY = Math.max(
+              0.02,
+              Math.min(0.98, 0.5 + feat.rawIrisAvg.y * 2.0 + feat.headPose.pitch * 0.7)
+            );
+
+            if (calibratorRef.current.isCalibrated()) {
+              const pred = calibratorRef.current.predict(feat.features);
+              if (pred) {
+                vpX = pred.x;
+                vpY = pred.y;
+              }
+            }
+
+            // Filter in viewport space first for buttery full-screen stability
+            const { point: vpPoint, completedFixation: vpFix } =
+              processorRef.current.process(vpX, vpY, now, feat.isBlinking);
+
+            viewportGazeRef.current = { x: vpPoint.x, y: vpPoint.y };
+
+            // Project filtered viewport gaze into stage box cleanly
+            let stageX = vpPoint.x;
+            let stageY = vpPoint.y;
+            const rect = stageRef.current?.getBoundingClientRect();
+            if (rect && rect.width > 0 && rect.height > 0) {
+              const absX = vpPoint.x * window.innerWidth;
+              const absY = vpPoint.y * window.innerHeight;
+              stageX = Math.max(0, Math.min(1, (absX - rect.left) / rect.width));
+              stageY = Math.max(0, Math.min(1, (absY - rect.top) / rect.height));
+            }
+
+            gazeRef.current = {
+              ...vpPoint,
+              x: stageX,
+              y: stageY,
+            };
+
+            paintReticleDirect(stageX, stageY, vpPoint.x, vpPoint.y);
