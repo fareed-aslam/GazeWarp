@@ -20,3 +20,26 @@
       <stop offset="100%" stop-color="#9bc0e0" stop-opacity="0.48"/>
     </linearGradient>
     <linearGradient id="ridge3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c6799" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#214672" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="ridge4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#193b63" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0b2345" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#eaf6ff" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#d7ecff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softBlur">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <!-- Sky base + radiant center halo -->
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#sunGlow)"/>
+
+  <!-- Soft drifting cloud wisps -->
+  <g filter="url(#softBlur)" opacity="0.65">
