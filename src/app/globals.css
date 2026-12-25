@@ -150,3 +150,80 @@ html {
   height: 40px;
   padding: 0 18px;
   font-size: 14px;
+}
+
+.gw-btn-primary {
+  background: #1955e9 linear-gradient(#3379fd, #1554ed);
+  color: #ffffff;
+  border: 1px solid #1955e9;
+  box-shadow:
+    inset 0 1px 2px #ffffff78,
+    0 5px 13px #1955e92b,
+    0 2px 3px #1955e938;
+}
+
+.gw-btn-primary:hover {
+  background: #1955e9 linear-gradient(#286fff, #1047d3);
+  box-shadow:
+    inset 0 1px 2px #ffffff88,
+    0 7px 18px #1955e94d,
+    0 2px 5px #1955e940;
+}
+
+.gw-btn-glass {
+  backdrop-filter: blur(16px);
+  background: #fffffff2;
+  color: #101d35;
+  border: 1px solid #ffffffab;
+  padding-inline: 21px;
+  box-shadow: 0 0 0 1px #192b361a, 0 3px 6px #06202a0d;
+}
+
+.gw-btn-glass:hover {
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #192b3626, 0 6px 14px #06202a14;
+}
+
+/* Exact Kespora Multi-Ring Frosted Demo Window */
+.gw-window {
+  border-radius: 25px;
+  backdrop-filter: blur(23px) saturate(1.3);
+  box-shadow:
+    0 0 0 1px #ffffffc7,
+    0 0 0 7px #ffffff35,
+    0 0 0 8px #ffffff4d,
+    0 34px 80px #00161d40,
+    0 4px 12px #00161d22;
+}
+
+/* Concave-Ear Dynamic Top Notch */
+.gw-notch {
+  position: relative;
+  background: #060708;
+  height: 44px;
+  border-radius: 0 0 22px 22px;
+  min-width: 280px;
+  transition: width 0.35s cubic-bezier(0.18, 0.82, 0.23, 1);
+}
+
+.gw-notch::before,
+.gw-notch::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.gw-notch::before {
+  left: -18px;
+  background: radial-gradient(circle at 0 100%, transparent 18px, #060708 18.5px);
+}
+
+.gw-notch::after {
+  right: -18px;
+  background: radial-gradient(circle at 100% 100%, transparent 18px, #060708 18.5px);
+}
+
+/* Section Kicker with horizontal line */
