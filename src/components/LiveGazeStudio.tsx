@@ -822,3 +822,121 @@ export function LiveGazeStudio() {
 
       const path = SIM_WAYPOINTS[modeRef.current];
       const [tx, ty, holdMs] = path[wpIndex % path.length];
+
+      if (now - wpStart > holdMs) {
+        wpIndex = (wpIndex + 1) % path.length;
+        wpStart = now;
+      }
+
+      const dt = Math.min(0.05, (now - lastSimTime) / 1000);
+      lastSimTime = now;
+
+      const ease = 1 - Math.exp(-11 * dt);
+      curX += (tx - curX) * ease;
+      curY += (ty - curY) * ease;
+
+      const x = Math.max(0.03, Math.min(0.97, curX + Math.sin(now * 0.008) * 0.003));
+      const y = Math.max(0.03, Math.min(0.97, curY + Math.cos(now * 0.011) * 0.003));
+      const dist = Math.hypot(tx - curX, ty - curY);
+      const state: GazePoint["state"] = dist > 0.06 ? "saccade" : "fixation";
+
+      gazeRef.current = {
+        x,
+        y,
+        rawX: curX,
+        rawY: curY,
+        timestamp: now,
+        velocity: dist * 8,
+        state,
+      };
+
+      paintReticleDirect(x, y);
+
+      if (
+        isRecordingUXRef.current &&
+        modeRef.current === "heatmap" &&
+        dist < 0.025 &&
+        Math.floor(now / 450) !== Math.floor((now - 18) / 450)
+      ) {
+        setFixations((prev) => [
+          ...prev.slice(-60),
+          {
+            id: prev.length + 1,
+            x,
+            y,
+            startTime: now,
+            durationMs: 280 + Math.round(Math.random() * 240),
+            sampleCount: 10,
+          },
+        ]);
+      }
+
+      if (now - lastUiEmit > 240) {
+        lastUiEmit = now;
+        const pane =
+          x < 0.34
+            ? "VS Code · features.ts"
+            : x < 0.68
+              ? "Browser · localhost:3005"
+              : "Terminal & Logs";
+        setGazeUi({ x, y, velocity: dist * 8, state, pane });
+      }
+
+      rafRef.current = requestAnimationFrame(step);
+    };
+
+    rafRef.current = requestAnimationFrame(step);
+    return () => {
+      active = false;
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [source, paintReticleDirect]);
+
+  // Smooth Hands-Free Auto-Scroll (zero setState per frame; throttled label only!)
+  useEffect(() => {
+    if (mode !== "scroll") return;
+
+    let rafId = 0;
+    let lastLabel = "";
+    const tickScroll = () => {
+      const el = scrollContainerRef.current;
+      const g = gazeRef.current;
+      let nextLabel = "Neutral Reading Zone";
+
+      if (el && g.state !== "blink-hold") {
+        if (g.y > 0.76) {
+          const intensity = Math.min(1, (g.y - 0.76) / 0.22);
+          const speed = 1.6 + intensity * 4.4;
+          el.scrollTop += speed;
+          nextLabel = `Scrolling Down · ${Math.round(speed * 60)} px/s`;
+        } else if (g.y < 0.2) {
+          const intensity = Math.min(1, (0.2 - g.y) / 0.18);
+          const speed = 1.6 + intensity * 4.0;
+          el.scrollTop -= speed;
+          nextLabel = `Scrolling Up · ${Math.round(speed * 60)} px/s`;
+        }
+      }
+
+      if (nextLabel !== lastLabel) {
+        lastLabel = nextLabel;
+        setScrollStateText(nextLabel);
+      }
+
+      rafId = requestAnimationFrame(tickScroll);
+    };
+
+    rafId = requestAnimationFrame(tickScroll);
+    return () => cancelAnimationFrame(rafId);
+  }, [mode]);
+
+  // Render UX Heatmap Canvas
+  useEffect(() => {
+    const canvas = heatmapCanvasRef.current;
+    if (!canvas || mode !== "heatmap") return;
+    renderUXHeatmap(canvas, fixations, {
+      showHeatmap: showHeatmapLayer,
+      showScanpath: showScanpathLayer,
+      opacity: heatmapOpacity,
+    });
+  }, [mode, fixations, showHeatmapLayer, showScanpathLayer, heatmapOpacity]);
+
