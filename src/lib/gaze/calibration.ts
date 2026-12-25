@@ -96,3 +96,53 @@ function fitRidge(samples: CalibrationSample[], lambda: number): FittedModel | n
   for (let r = 0; r < p; r++) {
     for (let c = 0; c < r; c++) XtX[r][c] = XtX[c][r];
     XtX[r][r] += r > 0 ? lambda : 1e-6;
+  }
+
+  const wx = solveLinearSystem(XtX, XtYx);
+  const wy = solveLinearSystem(XtX, XtYy);
+  if (!wx || !wy) return null;
+
+  return { mean, std, wx, wy };
+}
+
+function predictWith(model: FittedModel, features: number[]): { x: number; y: number } {
+  let x = model.wx[0];
+  let y = model.wy[0];
+  for (let j = 0; j < features.length; j++) {
+    const z = (features[j] - model.mean[j]) / model.std[j];
+    x += model.wx[j + 1] * z;
+    y += model.wy[j + 1] * z;
+  }
+  return { x: clamp(x, 0, 1), y: clamp(y, 0, 1) };
+}
+
+/**
+ * High-efficiency Weighted Ridge Calibration with automatic Leave-One-Dot-Out
+ * Cross-Validation (LODO-CV) to select optimal lambda per user and camera.
+ */
+export class GazeCalibrator {
+  private explicitSamples: CalibrationSample[] = [];
+  private implicitSamples: CalibrationSample[] = [];
+  private maxImplicitSamples = 45;
+  private bestLambda = 1.5;
+  private model: FittedModel | null = null;
+
+  private lastMetrics: CalibrationMetrics = {
+    isCalibrated: false,
+    explicitSamples: 0,
+    implicitSamples: 0,
+    meanErrorPx: 0,
+    angularErrorDeg: 0,
+    qualityLabel: "Uncalibrated",
+  };
+
+  reset(): void {
+    this.explicitSamples = [];
+    this.implicitSamples = [];
+    this.model = null;
+    this.lastMetrics = {
+      isCalibrated: false,
+      explicitSamples: 0,
+      implicitSamples: 0,
+      meanErrorPx: 0,
+      angularErrorDeg: 0,
