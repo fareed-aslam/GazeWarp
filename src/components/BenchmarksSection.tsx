@@ -105,3 +105,56 @@ const UPGRADES = [
   },
 ];
 
+export function BenchmarksSection() {
+  const [active, setActive] = useState<BenchKey>("good");
+  const [openUpgrade, setOpenUpgrade] = useState<number | null>(null);
+  const data = BENCHMARKS[active];
+  const maxDeg = 7.2;
+
+  return (
+    <section id="benchmarks" className="gw-compare-bg py-24">
+      <div className="mx-auto max-w-[1192px] px-5">
+        {/* Centered Header */}
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="gw-kicker gw-kicker-center">Honest Benchmarks</div>
+          <h2 className="mt-4 text-[clamp(44px,5.1vw,76px)] font-[530] leading-[1.06] tracking-[-0.068em] text-[#101d35]">
+            Built for accuracy,{" "}
+            <em className="gw-serif">not hype.</em>
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-[#34435c]">
+            Compare GazeWarp&apos;s 14-feature rigid-skull Ridge engine against raw webcam
+            mapping and a $299 dedicated infrared tracker across four real conditions.
+          </p>
+
+          {/* Kespora Segmented Pill Switcher (`.sw-test-picker`) */}
+          <div className="mt-8 inline-flex flex-wrap justify-center gap-1 rounded-[32px] bg-[#e6f1ff] p-[5px]">
+            {(Object.keys(BENCHMARKS) as BenchKey[]).map((key) => {
+              const isActive = active === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActive(key)}
+                  className={`rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200 cursor-pointer ${
+                    isActive
+                      ? "bg-gradient-to-b from-[#3779ff] to-[#124ee4] text-white shadow-[inset_0_1px_1px_#ffffff66,0_3px_10px_#1955e933]"
+                      : "text-[#293b58] hover:text-[#1955e9]"
+                  }`}
+                >
+                  {BENCHMARKS[key].label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Kespora Valley-Tinted Result Card (`.sw-results`) */}
+        <div className="gw-results-card mt-10 p-6 sm:p-10">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            {/* Left: Giant Hero Stat */}
+            <div className="lg:col-span-5">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#144dbf]">
+                {data.baselineLabel}
+              </span>
+              <div className="mt-2 text-[clamp(74px,8.5vw,124px)] font-[530] leading-[0.95] tracking-[-0.06em] text-[#1955e9]">
+                {data.headlineStat}
