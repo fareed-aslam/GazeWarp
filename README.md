@@ -90,3 +90,49 @@ We publish realistic accuracy envelopes across lighting conditions, glasses, and
 
 | Condition | GazeWarp v0.1 (Free) | Naive Linear Iris | $299 Tobii IR (Ref) | Pipeline Latency |
 |---|---:|---:|---:|---:|
+| **Good Light** | **1.45° (~41 px)** | 4.80° (~138 px) | 0.65° (~18 px) | ~7.8 ms |
+| **Dim Room** | **2.35° (~67 px)** | 6.90° (~196 px) | 0.70° (~20 px) | ~8.4 ms |
+| **With Glasses** | **2.10° (~59 px)** | 5.90° (~168 px) | 0.85° (~24 px) | ~8.1 ms |
+| **Dual Monitor** | **1.95° (~56 px)** | 6.20° (~178 px) | 0.90° (~26 px) | ~8.0 ms |
+
+---
+
+## Privacy First
+
+- **Zero video leaves your device.** All MediaPipe inference runs strictly inside volatile RAM via local WebAssembly/WebGL.
+- **Direct P2P WebRTC for Phone Camera.** The local Next.js API (`/api/phone-signal`) relays only lightweight SDP/ICE handshakes — video streams peer-to-peer directly to your laptop.
+- **No accounts, no tracking, no telemetry.**
+
+---
+
+## Quick Start
+
+### Prerequisites
+- **Node.js 20+**
+- *(Optional, recommended for zero-flag Phone Camera QR)* **`cloudflared`** installed in your `PATH` (automatically detected by `/api/lan-info` to generate trusted HTTPS QR links for iOS/Android).
+
+### Install & Run Locally
+
+```bash
+git clone https://github.com/fareed-aslam/GazeWarp.git
+cd GazeWarp
+npm install
+npm run dev
+```
+
+Open **[http://localhost:3005](http://localhost:3005)** in Chrome or Edge.
+
+### Production Build
+
+```bash
+npm run build
+npm run start
+```
+
+### Connecting Your Phone Camera
+1. Click **`Use Phone Cam (QR)`** in the Live Studio sidebar.
+2. Wait ~2 seconds for the **`TRUSTED HTTPS ✓`** badge & QR code.
+3. Scan the QR code with your Android or iPhone camera → tap **Allow Camera** → tap **`Start Phone Camera Stream`** (switch to **Back Cam (HD)** for maximum eye sharpness).
+4. GazeWarp automatically hands off the live P2P phone feed into **9-Point Calibration** with a live mini preview so you can verify eye lock immediately.
+
+---
