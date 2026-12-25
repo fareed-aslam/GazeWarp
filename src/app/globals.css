@@ -303,3 +303,80 @@ html {
 .gw-flock {
   animation: gw-glide 13s ease-in-out infinite alternate;
 }
+
+@keyframes gw-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.gw-bob {
+  animation: gw-bob 4.4s ease-in-out infinite;
+}
+
+@keyframes gw-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.gw-step-fill {
+  animation: gw-fill 6.5s linear forwards;
+}
+
+@keyframes gw-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(280%);
+    opacity: 0;
+  }
+}
+
+.gw-scanline {
+  animation: gw-sweep 2.8s ease-in-out infinite;
+}
+
+@keyframes gw-keypress {
+  0%, 70%, 100% {
+    transform: translateY(0);
+    box-shadow: 0 5px 0 #1e3a8a, 0 8px 18px rgba(25, 85, 233, 0.25);
+  }
+  35% {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #1e3a8a, 0 2px 6px rgba(25, 85, 233, 0.2);
+  }
+}
+
+.gw-kbd-press {
+  animation: gw-keypress 2.4s ease-in-out infinite;
+}
+
+@keyframes warpPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-warp-pulse {
+  animation: warpPulse 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
