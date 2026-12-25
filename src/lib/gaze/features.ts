@@ -149,3 +149,41 @@ export function extractGazeFeatures(
   const faceCenterX = lm[1].x - 0.5;
   const faceCenterY = lm[1].y - 0.5;
 
+  const isBlinking = blinkScore > 0.45 || earAvg < 0.145;
+
+  // 14 high-signal, low-collinearity features
+  const features = [
+    avgX,
+    avgY,
+    skullY,
+    left.x - right.x,
+    lookHoriz,
+    lookVert,
+    headPose.yaw,
+    headPose.pitch,
+    headPose.roll,
+    headPose.depth,
+    faceCenterX,
+    faceCenterY,
+    avgX * headPose.yaw,
+    skullY * headPose.pitch,
+  ];
+
+  const posePenalty =
+    Math.max(0, Math.abs(headPose.yaw) - 0.45) +
+    Math.max(0, Math.abs(headPose.pitch) - 0.4);
+  const depthScore = clamp((headPose.depth - 0.06) / 0.14, 0.2, 1.0);
+  const confidence = clamp(depthScore * (1 - posePenalty * 0.9), 0.15, 0.99);
+
+  return {
+    timestamp,
+    features,
+    rawIrisAvg: { x: avgX, y: skullY },
+    headPose,
+    blinkScore,
+    isBlinking,
+    confidence,
+    leftIrisNorm: { x: left.x, y: left.y },
+    rightIrisNorm: { x: right.x, y: right.y },
+  };
+}
