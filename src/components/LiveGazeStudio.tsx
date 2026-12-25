@@ -1176,3 +1176,120 @@ export function LiveGazeStudio() {
         </div>
 
         {/* Window Main Split: Sidebar (Kespora-style) + Interactive Stage */}
+        <div className="grid md:grid-cols-[224px_1fr]">
+          {/* Sidebar */}
+          <aside className={`flex flex-col justify-between border-b p-4 md:border-b-0 md:border-r ${sideBg}`}>
+            <div>
+              <div className="flex items-center justify-between pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1955e9] text-white shadow-sm">
+                    <Eye className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="text-sm font-bold tracking-tight">GazeWarp</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsDark((d) => !d)}
+                  title="Toggle light/dark appearance"
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border transition cursor-pointer ${
+                    isDark
+                      ? "border-white/15 bg-white/10 text-amber-300 hover:bg-white/20"
+                      : "border-[#14272d1c] bg-white/80 text-[#293b58] hover:bg-white"
+                  }`}
+                >
+                  {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+
+              {/* Camera Action Buttons */}
+              <div className="mt-1 space-y-1.5">
+                {source === "webcam" ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCalIndex(0);
+                        setCalProgress(0);
+                        setIsCalibrating(true);
+                      }}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1955e9] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1047d3] cursor-pointer"
+                    >
+                      <Target className="h-3.5 w-3.5" />
+                      {calMetrics.isCalibrated ? "Recalibrate (9-Pt)" : "Calibrate Now"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={stopWebcam}
+                      className={`flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                        isDark
+                          ? "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+                          : "border-[#14272d1c] bg-white/80 text-[#293b58] hover:bg-white"
+                      }`}
+                    >
+                      <CameraOff className="h-3.5 w-3.5" />
+                      Stop {cameraKind === "phone" ? "Phone Cam" : "Camera"}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={source === "loading-webcam"}
+                    onClick={() => startWebcam()}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1955e9] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1047d3] disabled:opacity-60 cursor-pointer"
+                  >
+                    <Camera className="h-3.5 w-3.5" />
+                    {source === "loading-webcam" ? "Loading WASM..." : "Enable Webcam"}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowPhoneModal(true)}
+                  className={`flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    cameraKind === "phone" && source === "webcam"
+                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-600"
+                      : isDark
+                        ? "border-white/15 bg-white/5 text-blue-300 hover:bg-white/10"
+                        : "border-[#1955e9]/25 bg-white/90 text-[#1955e9] hover:bg-white"
+                  }`}
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  {cameraKind === "phone" && source === "webcam"
+                    ? "Phone Cam Connected"
+                    : "Use Phone Cam (QR)"}
+                </button>
+              </div>
+
+              {/* Mode Navigation */}
+              <div className="mt-4 space-y-1">
+                <div className={`px-2 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider ${mutedText}`}>
+                  Modes
+                </div>
+                {(
+                  [
+                    { id: "warp", label: "Gaze-Warp Cursor", icon: Zap },
+                    { id: "scroll", label: "Auto-Scroll Reader", icon: ArrowDownUp },
+                    { id: "heatmap", label: "UX Heatmap Lab", icon: Flame },
+                    { id: "eyecare", label: "Eye-Care & Landmarks", icon: HeartPulse },
+                  ] as const
+                ).map((tab) => {
+                  const Icon = tab.icon;
+                  const active = mode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setMode(tab.id)}
+                      className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition cursor-pointer ${
+                        active
+                          ? "bg-[#1955e9] text-white shadow-sm"
+                          : isDark
+                            ? "text-slate-300 hover:bg-white/10"
+                            : "text-[#293b58] hover:bg-white/75"
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
