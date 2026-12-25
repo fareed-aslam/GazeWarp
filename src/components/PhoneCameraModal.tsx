@@ -391,3 +391,135 @@ export function PhoneCameraModal({
             </div>
             <p className="mt-1 text-[11px] leading-relaxed text-[#506685]">{pairNote}</p>
           </div>
+
+          {/* Right: Direct Link + USB/Virtual Cameras */}
+          <div className="flex flex-col justify-between gap-4 md:col-span-7">
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#506685]">
+                    Direct Phone Link
+                  </label>
+                  {isTrustedHttps ? (
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                      TRUSTED HTTPS ✓
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={loadNetworkAndTunnel}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#e6f1ff] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1955e9] cursor-pointer"
+                    >
+                      <RefreshCw className="h-2.5 w-2.5" /> Retry HTTPS
+                    </button>
+                  )}
+                </div>
+
+                <div className="mt-1.5 flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    readOnly
+                    value={tunnelLoading ? "Starting secure HTTPS tunnel..." : phoneUrl}
+                    className="w-full rounded-xl border border-[#233b6426] bg-[#f4f9ff] px-3 py-2 font-mono text-[11px] text-[#101d35]"
+                  />
+                  <button
+                    type="button"
+                    disabled={tunnelLoading}
+                    onClick={copyLink}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#1955e9] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1047d3] disabled:opacity-50 cursor-pointer"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? "Copied" : "Copy"}
+                  </button>
+                </div>
+
+                {tunnelError && (
+                  <p className="mt-1 text-[11px] text-rose-600">{tunnelError}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#506685]">
+                  Optional Custom HTTPS URL
+                </label>
+                <input
+                  type="text"
+                  value={customOrigin}
+                  onChange={(e) => setCustomOrigin(e.target.value)}
+                  placeholder="Auto-filled via Cloudflare HTTPS above"
+                  className="mt-1 w-full rounded-xl border border-[#233b6426] bg-white px-3 py-2 font-mono text-[11px] text-[#101d35] placeholder:text-slate-400"
+                />
+              </div>
+            </div>
+
+            {/* Direct Device Picker for USB / DroidCam / Iriun / Camo / Windows Phone Link */}
+            <div className="rounded-2xl border border-[#233b641f] bg-[#f4f9ff] p-3.5">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-[#101d35]">
+                  <Usb className="h-3.5 w-3.5 text-[#1955e9]" />
+                  Or Select USB / Virtual Camera
+                </span>
+                <button
+                  type="button"
+                  onClick={onRefreshDevices}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1955e9] hover:underline cursor-pointer"
+                >
+                  <RefreshCw className="h-3 w-3" /> Refresh
+                </button>
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#506685]">
+                Works instantly with Windows Phone Link, DroidCam, Iriun, Camo, or USB
+                webcams.
+              </p>
+
+              <div className="mt-2.5 flex flex-col gap-1.5">
+                {availableDevices.length === 0 ? (
+                  <span className="font-mono text-[11px] text-[#506685]">
+                    Enable browser camera once to list local devices.
+                  </span>
+                ) : (
+                  availableDevices.map((dev, idx) => {
+                    const isSelected = dev.deviceId === selectedDeviceId;
+                    return (
+                      <button
+                        key={dev.deviceId || idx}
+                        type="button"
+                        onClick={() => {
+                          onSelectLocalDevice(dev.deviceId);
+                          onClose();
+                        }}
+                        className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-medium transition cursor-pointer ${
+                          isSelected
+                            ? "border-[#1955e9] bg-[#1955e9] text-white"
+                            : "border-[#233b641a] bg-white text-[#101d35] hover:border-[#1955e9]"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 truncate">
+                          <Camera className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">
+                            {dev.label || `Camera ${idx + 1}`}
+                          </span>
+                        </span>
+                        {isSelected && (
+                          <span className="font-mono text-[10px]">ACTIVE</span>
+                        )}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#233b641a] bg-white/80 px-6 py-3 text-[11px] text-[#506685]">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+            Direct P2P WebRTC video stream — never saved on any server.
+          </span>
+          <span className="font-mono">LAN: {lanIp ?? "local"}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
