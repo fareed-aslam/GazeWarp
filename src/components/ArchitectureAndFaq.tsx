@@ -109,3 +109,59 @@ export function ArchitectureAndFaq() {
                 or require hardware.
               </em>
             </h2>
+            <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-[#354970]">
+              The live web studio at the top of this page runs the exact 14-feature Ridge
+              + 1€ Filter engine we are packaging into a ~25MB{" "}
+              <strong className="text-[#101d35]">Tauri v2 + Rust</strong> desktop utility
+              — bringing global{" "}
+              <code className="rounded bg-[#e6f1ff] px-1.5 py-0.5 font-mono text-xs text-[#1955e9]">
+                Alt + Space
+              </code>{" "}
+              cursor warp, VS Code auto-scroll, and 60 FPS DXGI UX heatmaps to every native
+              window on your PC.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a href="#demo" className="gw-btn gw-btn-primary">
+                <Sparkles className="h-4 w-4" />
+                Try Live Web Engine
+              </a>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#233b6426] bg-white/75 px-4 py-2.5 font-mono text-xs font-semibold text-[#293b58]">
+                <Monitor className="h-3.5 w-3.5 text-[#1955e9]" />
+                Windows 11 x64 · Next Milestone
+              </span>
+            </div>
+          </div>
+
+          {/* Orbital Gaze Target Graphic (Kespora `.sw-globe` inspired) */}
+          <div className="flex justify-center lg:col-span-5">
+            <div className="relative flex h-72 w-72 items-center justify-center sm:h-80 sm:w-80">
+              <div className="absolute inset-0 rounded-full border border-[#1955e9]/20" />
+              <div className="absolute inset-6 rounded-full border border-dashed border-[#1955e9]/30" />
+              <div className="absolute inset-14 rounded-full border border-[#1955e9]/40 bg-white/70 shadow-[0_18px_50px_rgba(25,85,233,0.14)] backdrop-blur-md" />
+              <div className="relative z-10 text-center">
+                <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#1955e9]">
+                  60 FPS · CPU
+                </div>
+                <div className="mt-1 font-serif text-4xl italic text-[#101d35]">
+                  Local First
+                </div>
+                <div className="mt-2 font-mono text-[11px] text-[#506685]">
+                  Tauri v2 · Win32 · ONNX
+                </div>
+              </div>
+              <span className="gw-bob absolute right-6 top-10 rounded-full border border-white bg-white/95 px-3 py-1 font-mono text-[11px] font-bold text-[#1955e9] shadow-md">
+                ~7.8 ms
+              </span>
+              <span
+                style={{ animationDelay: "1.2s" }}
+                className="gw-bob absolute bottom-10 left-4 rounded-full border border-white bg-white/95 px-3 py-1 font-mono text-[11px] font-bold text-emerald-700 shadow-md"
+              >
+                0 Bytes Cloud
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Asymmetric 2-Column FAQ (Kespora `.sw-faq`) */}
+      <section id="faq" className="mx-auto max-w-[1192px] px-5 py-24">
