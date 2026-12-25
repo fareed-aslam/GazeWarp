@@ -53,3 +53,59 @@ const FAQS = [
 
 export function ArchitectureAndFaq() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  return (
+    <>
+      {/* Full-Bleed `--sky-panel` Features Band (Kespora `.sw-features`) */}
+      <section id="features" className="gw-sky-panel py-24">
+        <div className="mx-auto max-w-[1192px] px-5">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="gw-kicker gw-kicker-center">Features</div>
+            <h2 className="mt-4 text-[clamp(44px,5.1vw,74px)] font-[530] leading-[1.06] tracking-[-0.068em] text-[#101d35]">
+              Hardware-free{" "}
+              <em className="gw-serif">superpowers.</em>
+            </h2>
+          </div>
+
+          <div className="mt-14 grid gap-8 md:grid-cols-3">
+            {BENEFITS.map((b, idx) => {
+              const Icon = b.icon;
+              return (
+                <article
+                  key={b.title}
+                  className="flex flex-col items-start rounded-[28px] border border-white/80 bg-gradient-to-br from-[#ffffffec] to-[#e1eeffb8] p-7 shadow-[0_18px_44px_rgba(20,63,133,0.08)]"
+                >
+                  <div
+                    style={{ animationDelay: `${idx * 0.6}s` }}
+                    className="gw-bob flex h-14 w-14 items-center justify-center rounded-2xl border border-white bg-white text-[#1955e9] shadow-[0_10px_24px_rgba(25,85,233,0.16)]"
+                  >
+                    <Icon className="h-6 w-6" />
+                  </div>
+
+                  <span className="mt-6 rounded-full border border-[#1955e9]/15 bg-white/80 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#1955e9]">
+                    {b.pill}
+                  </span>
+                  <h3 className="mt-3 text-[22px] font-semibold tracking-[-0.035em] text-[#101d35]">
+                    {b.title}
+                  </h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-[#405575]">
+                    {b.desc}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Mission & Desktop Engine Band (Kespora `.sw-mission`) */}
+      <section id="desktop-engine" className="gw-mission-bg py-24">
+        <div className="mx-auto grid max-w-[1192px] items-center gap-12 px-5 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <div className="gw-kicker">Windows 11 Native Engine · Phase 2</div>
+            <h2 className="mt-4 text-[clamp(30px,3.28vw,42px)] font-[530] leading-[1.12] tracking-[-0.05em] text-[#101d35]">
+              Eye-tracking shouldn&apos;t cost $300
+              <em className="gw-serif mt-1 block text-[1.85em] leading-[0.98]">
+                or require hardware.
+              </em>
+            </h2>
