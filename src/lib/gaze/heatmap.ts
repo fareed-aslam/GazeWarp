@@ -183,3 +183,41 @@ export function computeUXZoneMetrics(
           ttffMs = Math.max(0, Math.round(f.startTime - sessionStartMs));
         }
       }
+    }
+
+    return {
+      id: z.id,
+      label: z.label,
+      attentionPct: Math.round((dwell / totalDwell) * 100),
+      fixationCount: count,
+      totalDwellMs: Math.round(dwell),
+      ttffMs,
+    };
+  });
+}
+
+export function createSampleUXFixations(baseTime = performance.now()): Fixation[] {
+  const raw: Array<[number, number, number, number]> = [
+    [0.29, 0.24, 0, 420],
+    [0.51, 0.23, 480, 360],
+    [0.32, 0.44, 920, 310],
+    [0.24, 0.63, 1340, 560],
+    [0.72, 0.42, 1980, 490],
+    [0.75, 0.56, 2540, 380],
+    [0.45, 0.64, 3020, 290],
+    [0.24, 0.62, 3420, 460],
+    [0.22, 0.86, 3980, 270],
+    [0.51, 0.86, 4340, 340],
+    [0.79, 0.86, 4760, 210],
+    [0.30, 0.25, 5120, 330],
+  ];
+
+  return raw.map(([x, y, offsetMs, dur], idx) => ({
+    id: idx + 1,
+    x,
+    y,
+    startTime: baseTime + offsetMs,
+    durationMs: dur,
+    sampleCount: Math.round(dur / 33),
+  }));
+}
