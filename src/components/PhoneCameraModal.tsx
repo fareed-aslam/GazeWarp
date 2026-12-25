@@ -129,3 +129,134 @@ export function PhoneCameraModal({
     setQrDataUrl(null);
     pendingStreamRef.current = null;
     handedOffRef.current = false;
+
+    fetch("/api/phone-signal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "create", room: code }),
+    }).catch(() => {});
+
+    loadNetworkAndTunnel();
+    onRefreshDevices();
+
+    return () => {
+      stopNegotiation(false);
+    };
+  }, [isOpen, loadNetworkAndTunnel, onRefreshDevices, stopNegotiation]);
+
+  // Generate QR data URL whenever phoneUrl updates (wait while tunnel is loading so user doesn't scan HTTP!)
+  useEffect(() => {
+    if (!isOpen || !phoneUrl || tunnelLoading) return;
+    let cancelled = false;
+    import("qrcode")
+      .then((QRCode) =>
+        QRCode.toDataURL(phoneUrl, {
+          width: 240,
+          margin: 1,
+          color: { dark: "#101d35", light: "#ffffff" },
+        })
+      )
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, phoneUrl, tunnelLoading]);
+
+  // Poll signaling endpoint for incoming phone WebRTC offer
+  useEffect(() => {
+    if (!isOpen || !roomCode) return;
+
+    let handledOfferSdp: string | null = null;
+    let seenPhoneCandidates = 0;
+
+    pollRef.current = window.setInterval(async () => {
+      try {
+        const res = await fetch(
+          `/api/phone-signal?room=${encodeURIComponent(roomCode)}`
+        );
+        const data = await res.json();
+        if (!data.exists || !data.offer) return;
+
+        if (data.offer.sdp !== handledOfferSdp) {
+          handledOfferSdp = data.offer.sdp;
+          seenPhoneCandidates = 0;
+          setPairStatus("negotiating");
+          setPairNote("Phone detected! Connecting live P2P camera feed...");
+
+          if (pcRef.current) {
+            pcRef.current.close();
+          }
+
+          const pc = new RTCPeerConnection({
+            iceServers: [
+              { urls: "stun:stun.l.google.com:19302" },
+              { urls: "stun:stun1.l.google.com:19302" },
+              { urls: "stun:stun.cloudflare.com:3478" },
+            ],
+          });
+          pcRef.current = pc;
+
+          const phoneFacing: "user" | "environment" =
+            data.phoneCameraFacing === "environment" ? "environment" : "user";
+
+          const tryCompleteHandoff = () => {
+            if (handedOffRef.current) return;
+            const stream = pendingStreamRef.current;
+            const connected =
+              pc.connectionState === "connected" ||
+              pc.iceConnectionState === "connected" ||
+              pc.iceConnectionState === "completed";
+            if (!stream || !connected) return;
+
+            handedOffRef.current = true;
+            setPairStatus("connected");
+            setPairNote("Phone camera live! Launching 9-Point Calibration...");
+            if (pollRef.current) {
+              window.clearInterval(pollRef.current);
+              pollRef.current = null;
+            }
+            pcRef.current = null;
+            onPhoneStreamReady(stream, pc, roomCode, phoneFacing);
+            onClose();
+          };
+
+          pc.onicecandidate = (ev) => {
+            if (ev.candidate) {
+              fetch("/api/phone-signal", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  action: "ice",
+                  room: roomCode,
+                  role: "host",
+                  candidate: ev.candidate.toJSON(),
+                }),
+              }).catch(() => {});
+            }
+          };
+
+          pc.ontrack = (ev) => {
+            pendingStreamRef.current = ev.streams?.[0] ?? new MediaStream([ev.track]);
+            setPairNote("Video track received — finishing P2P ICE handshake...");
+            tryCompleteHandoff();
+          };
+
+          pc.oniceconnectionstatechange = () => {
+            if (
+              pc.iceConnectionState === "connected" ||
+              pc.iceConnectionState === "completed"
+            ) {
+              tryCompleteHandoff();
+            } else if (pc.iceConnectionState === "failed") {
+              setPairStatus("error");
+              setPairNote("P2P connection failed — ensure both devices have internet/Wi-Fi and retry.");
+            }
+          };
+
+          pc.onconnectionstatechange = () => {
+            if (pc.connectionState === "connected") {
+              tryCompleteHandoff();
+            }
