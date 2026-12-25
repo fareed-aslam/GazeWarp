@@ -1293,3 +1293,121 @@ export function LiveGazeStudio() {
                     </button>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Sidebar Bottom Toggles */}
+            <div className="mt-4 space-y-2 border-t border-current/10 pt-3 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setImplicitEnabled((v) => !v)}
+                className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 font-medium transition cursor-pointer ${
+                  isDark ? "hover:bg-white/10" : "hover:bg-white/70"
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  <MousePointerClick className="h-3.5 w-3.5 text-[#1955e9]" />
+                  Click-Calibrate
+                </span>
+                <span className="font-mono text-[10px] text-[#1955e9]">
+                  {implicitEnabled ? `ON${calMetrics.implicitSamples > 0 ? ` +${calMetrics.implicitSamples}` : ""}` : "OFF"}
+                </span>
+              </button>
+
+              {source === "webcam" && calMetrics.isCalibrated && (
+                <button
+                  type="button"
+                  onClick={() => setShowGlobalDot((v) => !v)}
+                  className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 font-medium transition cursor-pointer ${
+                    isDark ? "hover:bg-white/10" : "hover:bg-white/70"
+                  }`}
+                >
+                  <span>Full-Screen Dot</span>
+                  <span className="font-mono text-[10px] text-[#1955e9]">
+                    {showGlobalDot ? "ON" : "OFF"}
+                  </span>
+                </button>
+              )}
+
+              <div className={`flex items-center gap-1.5 px-2 pt-1 text-[10px] ${mutedText}`}>
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                RAM-only · 0 bytes uploaded
+              </div>
+            </div>
+          </aside>
+
+          {/* Interactive Stage */}
+          <div
+            ref={stageRef}
+            className="relative min-h-[465px] overflow-hidden p-4 sm:p-5"
+          >
+            {camError && (
+              <div className="mb-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-600">
+                <strong>Camera Note:</strong> {camError} — Running in Simulated Eyes mode.
+              </div>
+            )}
+
+            {/* Zero-Rerender GPU-Composited Gaze Reticle */}
+            <div
+              ref={reticleRef}
+              style={{
+                display: mode !== "heatmap" || isRecordingUX ? "flex" : "none",
+                transform: "translate3d(260px, 200px, 0) translate(-50%, -50%)",
+              }}
+              className="pointer-events-none absolute left-0 top-0 z-30 h-11 w-11 items-center justify-center rounded-full border-2 border-[#1955e9] bg-[#1955e9]/15 shadow-[0_0_24px_rgba(25,85,233,0.45)] will-change-transform"
+            >
+              <span className="h-2 w-2 rounded-full bg-[#1955e9]" />
+            </div>
+
+            {/* MODE 1: GAZE-WARP CURSOR */}
+            {mode === "warp" && (
+              <div className="relative flex min-h-[430px] flex-col justify-between gap-3">
+                {/* Virtual Cursor + Shockwave */}
+                <div
+                  style={{
+                    left: `${virtualCursor.x * 100}%`,
+                    top: `${virtualCursor.y * 100}%`,
+                  }}
+                  className="pointer-events-none absolute z-30 -translate-x-1 -translate-y-1 transition-all duration-100 ease-out"
+                >
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    className="drop-shadow-[0_2px_8px_rgba(16,29,53,0.45)]"
+                  >
+                    <path
+                      d="M4 2L19 12.5L11.8 14L8.5 21L4 2Z"
+                      fill="#1955e9"
+                      stroke="#ffffff"
+                      strokeWidth="1.8"
+                    />
+                  </svg>
+                </div>
+
+                {warpRing && (
+                  <div
+                    key={warpRing.key}
+                    style={{
+                      left: `${warpRing.x * 100}%`,
+                      top: `${warpRing.y * 100}%`,
+                    }}
+                    className="animate-warp-pulse pointer-events-none absolute z-20 h-14 w-14 rounded-full border-2 border-[#1955e9]"
+                  />
+                )}
+
+                <div className="grid flex-1 gap-3 md:grid-cols-3">
+                  {/* Pane 1 */}
+                  <div
+                    className={`rounded-2xl border p-3.5 transition ${panelBg} ${
+                      gazeUi.x < 0.34 ? "ring-2 ring-[#1955e9]/50" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between border-b border-current/10 pb-2 text-[11px]">
+                      <span className="font-mono font-semibold text-[#1955e9]">
+                        VS Code · features.ts
+                      </span>
+                      <span className={`font-mono text-[10px] ${mutedText}`}>MON 1</span>
+                    </div>
+                    <pre className={`mt-2.5 overflow-hidden font-mono text-[10.5px] leading-5 ${mutedText}`}>
+{`// 14-dim rigid-skull vector
