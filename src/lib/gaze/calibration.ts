@@ -146,3 +146,52 @@ export class GazeCalibrator {
       implicitSamples: 0,
       meanErrorPx: 0,
       angularErrorDeg: 0,
+      qualityLabel: "Uncalibrated",
+    };
+  }
+
+  addExplicitPointBatch(
+    pointIndex: number,
+    targetX: number,
+    targetY: number,
+    frames: number[][]
+  ): void {
+    if (frames.length === 0) return;
+
+    // Drop initial 25% saccade settling frames
+    const settled = frames.slice(Math.floor(frames.length * 0.25));
+    if (settled.length === 0) return;
+
+    const dim = settled[0].length;
+    const centroid = new Array(dim).fill(0);
+    for (const f of settled) {
+      for (let j = 0; j < dim; j++) centroid[j] += f[j];
+    }
+    for (let j = 0; j < dim; j++) centroid[j] /= settled.length;
+
+    const scored = settled.map((f) => {
+      let d2 = 0;
+      for (let j = 0; j < Math.min(6, dim); j++) {
+        const d = f[j] - centroid[j];
+        d2 += d * d;
+      }
+      return { f, d2 };
+    });
+    scored.sort((a, b) => a.d2 - b.d2);
+
+    // Keep cleanest 75% of frames
+    const keepCount = Math.max(3, Math.floor(scored.length * 0.75));
+    const kept = scored.slice(0, keepCount);
+
+    // Also compute clean trimmed median/mean prototype for this anchor dot
+    const proto = new Array(dim).fill(0);
+    for (const item of kept) {
+      for (let j = 0; j < dim; j++) proto[j] += item.f[j];
+    }
+    for (let j = 0; j < dim; j++) proto[j] /= kept.length;
+
+    this.explicitSamples = this.explicitSamples.filter(
+      (s) => s.pointIndex !== pointIndex
+    );
+
+    const now = performance.now();
