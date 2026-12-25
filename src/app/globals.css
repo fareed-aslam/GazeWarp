@@ -74,3 +74,79 @@ html {
 }
 
 .gw-chart-card {
+  background: #ffffffeb;
+  border: 1px solid #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 16px 44px #143f850e, 0 3px 6px #143f8508;
+}
+
+.gw-mission-bg {
+  background:
+    radial-gradient(ellipse 40% 64% at 73% 50%, #c3e4ff, transparent),
+    linear-gradient(180deg, #eef8ff, #f9fcff);
+}
+
+.gw-closing-bg {
+  background:
+    linear-gradient(#f9fcff, transparent 56%),
+    radial-gradient(ellipse 45% 85% at 50% 55%, #f4faffed, transparent),
+    url("/valley.svg") center 53% / cover no-repeat;
+}
+
+/* Exact Kespora Eyebrow Badge */
+.gw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #ffffff80;
+  border: 1px solid #14374b1a;
+  border-radius: 40px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 550;
+  color: #243f70;
+  box-shadow: inset 0 1px #fffd, 0 1px 3px #1036480c;
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+
+.gw-badge:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.gw-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #1955e9;
+  box-shadow: 0 0 0 4px #1955e91c;
+}
+
+/* Exact Kespora Pill Buttons */
+.gw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s, box-shadow 0.22s;
+  cursor: pointer;
+}
+
+.gw-btn:hover {
+  transform: translateY(-2px);
+}
+
+.gw-btn:active {
+  transform: scale(0.97);
+}
+
+.gw-btn-sm {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 14px;
