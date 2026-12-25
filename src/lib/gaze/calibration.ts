@@ -294,3 +294,53 @@ export class GazeCalibrator {
         if (avg < bestErr) {
           bestErr = avg;
           chosenLambda = lam;
+        }
+      }
+
+      this.bestLambda = chosenLambda;
+      cvErrorPx = Number.isFinite(bestErr) ? bestErr : 55;
+    }
+
+    const finalModel = fitRidge(all, this.bestLambda);
+    if (!finalModel) return this.lastMetrics;
+
+    this.model = finalModel;
+
+    // Fallback residual error when CV wasn't re-run on implicit click
+    if (cvErrorPx === 0) {
+      const protos = this.explicitSamples.filter((s) => s.weight >= 2.0);
+      let errSum = 0;
+      for (const s of protos) {
+        const pred = predictWith(finalModel, s.features);
+        errSum += Math.hypot(
+          (pred.x - s.targetX) * viewportW,
+          (pred.y - s.targetY) * viewportH
+        );
+      }
+      cvErrorPx = protos.length > 0 ? (errSum / protos.length) * 1.2 : 48;
+    }
+
+    const errMm = cvErrorPx / 3.78;
+    const angularErrorDeg = (Math.atan2(errMm, 600) * 180) / Math.PI;
+
+    let qualityLabel: CalibrationMetrics["qualityLabel"] = "Fair";
+    if (angularErrorDeg <= 1.7) qualityLabel = "Excellent";
+    else if (angularErrorDeg <= 2.8) qualityLabel = "Good";
+
+    this.lastMetrics = {
+      isCalibrated: true,
+      explicitSamples: uniquePointIds.length,
+      implicitSamples: this.implicitSamples.length,
+      meanErrorPx: Math.round(cvErrorPx),
+      angularErrorDeg: Number(angularErrorDeg.toFixed(2)),
+      qualityLabel,
+    };
+
+    return this.lastMetrics;
+  }
+
+  predict(features: number[]): { x: number; y: number } | null {
+    if (!this.model) return null;
+    return predictWith(this.model, features);
+  }
+}
