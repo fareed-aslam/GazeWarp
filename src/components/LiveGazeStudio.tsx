@@ -1411,3 +1411,121 @@ export function LiveGazeStudio() {
                     </div>
                     <pre className={`mt-2.5 overflow-hidden font-mono text-[10.5px] leading-5 ${mutedText}`}>
 {`// 14-dim rigid-skull vector
+const features = [
+  avgX, avgY, skullY,
+  lookHoriz, lookVert,
+  yaw, pitch, roll, depth
+];
+
+// Press SPACE to warp cursor
+native.setCursorPos(px, py);`}
+                    </pre>
+                  </div>
+
+                  {/* Pane 2 */}
+                  <div
+                    className={`rounded-2xl border p-3.5 transition ${panelBg} ${
+                      gazeUi.x >= 0.34 && gazeUi.x < 0.68 ? "ring-2 ring-[#1955e9]/50" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between border-b border-current/10 pb-2 text-[11px]">
+                      <span className="font-mono font-semibold text-emerald-600">
+                        Browser · Preview
+                      </span>
+                      <span className={`font-mono text-[10px] ${mutedText}`}>MON 2</span>
+                    </div>
+                    <div className="mt-3 space-y-2.5">
+                      <div className={`rounded-xl border p-2.5 ${isDark ? "border-white/10 bg-black/30" : "border-[#14272d12] bg-[#f4f9ff]"}`}>
+                        <div className={`text-[10px] ${mutedText}`}>Active Focus Pane</div>
+                        <div className="mt-0.5 font-mono text-xs font-bold">{gazeUi.pane}</div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className={`rounded-xl border p-2.5 ${isDark ? "border-white/10 bg-black/30" : "border-[#14272d12] bg-[#f4f9ff]"}`}>
+                          <div className={`text-[10px] ${mutedText}`}>Last Jump</div>
+                          <div className="font-mono text-xs font-bold text-[#1955e9]">
+                            {lastJumpStats ? `${lastJumpStats.px} px` : "Ready"}
+                          </div>
+                        </div>
+                        <div className={`rounded-xl border p-2.5 ${isDark ? "border-white/10 bg-black/30" : "border-[#14272d12] bg-[#f4f9ff]"}`}>
+                          <div className={`text-[10px] ${mutedText}`}>Inference</div>
+                          <div className="font-mono text-xs font-bold text-emerald-600">
+                            {telemetry.inferenceMs} ms
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Pane 3 */}
+                  <div
+                    className={`rounded-2xl border p-3.5 transition ${panelBg} ${
+                      gazeUi.x >= 0.68 ? "ring-2 ring-[#1955e9]/50" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between border-b border-current/10 pb-2 text-[11px]">
+                      <span className="font-mono font-semibold text-amber-600">
+                        Telemetry Log
+                      </span>
+                      <span className={`font-mono text-[10px] ${mutedText}`}>MON 3</span>
+                    </div>
+                    <div className={`mt-2.5 space-y-1.5 font-mono text-[10.5px] ${mutedText}`}>
+                      <div className="text-emerald-600">✓ 14-dim LODO-CV active</div>
+                      <div className="text-[#1955e9]">✓ 0-rerender 60 FPS loop</div>
+                      <div>
+                        gaze=({Math.round(gazeUi.x * 100)}%, {Math.round(gazeUi.y * 100)}%)
+                      </div>
+                      {lastJumpStats && (
+                        <div className="rounded-lg bg-[#1955e9]/10 px-2 py-1 text-[#1955e9]">
+                          ⚡ {lastJumpStats.px}px → {lastJumpStats.pane}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Action Strip */}
+                <div className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 ${panelBg}`}>
+                  <span className={`text-xs ${mutedText}`}>
+                    Look at any pane and press{" "}
+                    <kbd className="rounded border border-current/20 px-1.5 py-0.5 font-mono text-[11px] font-bold">
+                      Space
+                    </kbd>{" "}
+                    to warp cursor instantly.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={triggerWarp}
+                    className="gw-btn gw-btn-primary gw-btn-sm"
+                  >
+                    <Zap className="h-3.5 w-3.5" />
+                    Warp Cursor
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* MODE 2: AUTO-SCROLL READER */}
+            {mode === "scroll" && (
+              <div className={`relative h-[430px] overflow-hidden rounded-2xl border ${panelBg}`}>
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-[20%] items-start justify-center border-b border-dashed border-[#1955e9]/35 bg-[#1955e9]/5 pt-2">
+                  <span className="rounded-full bg-[#101d35] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+                    ↑ LOOK HERE TO SCROLL UP
+                  </span>
+                </div>
+
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-[24%] items-end justify-center border-t border-dashed border-[#1955e9]/45 bg-[#1955e9]/10 pb-2">
+                  <span className="rounded-full bg-[#1955e9] px-3 py-0.5 font-mono text-[10px] font-semibold text-white">
+                    ↓ {scrollStateText.toUpperCase()}
+                  </span>
+                </div>
+
+                <div
+                  ref={scrollContainerRef}
+                  className="h-full overflow-y-auto px-5 py-20 sm:px-10"
+                >
+                  <div className="mx-auto max-w-xl space-y-5 pb-28">
+                    <div>
+                      <span className="font-mono text-[11px] font-semibold text-[#1955e9]">
+                        HANDS-FREE FLOW
+                      </span>
+                      <h3 className="mt-0.5 text-xl font-bold tracking-tight">
