@@ -202,3 +202,44 @@ export class BlinkRateTracker {
   private startTime = performance.now();
   private totalBlinks = 0;
 
+  reset(): void {
+    this.blinkTimestamps = [];
+    this.wasBlinking = false;
+    this.startTime = performance.now();
+    this.totalBlinks = 0;
+  }
+
+  update(
+    isBlinking: boolean,
+    timestampMs: number
+  ): {
+    blinksPerMin: number;
+    totalBlinks: number;
+    strainStatus: "Healthy" | "Mild Fatigue" | "Dry Eye Alert";
+  } {
+    if (isBlinking && !this.wasBlinking) {
+      this.blinkTimestamps.push(timestampMs);
+      this.totalBlinks += 1;
+    }
+    this.wasBlinking = isBlinking;
+
+    const cutoff = timestampMs - 60_000;
+    while (this.blinkTimestamps.length > 0 && this.blinkTimestamps[0] < cutoff) {
+      this.blinkTimestamps.shift();
+    }
+
+    const elapsedMin = Math.max(
+      0.25,
+      Math.min(1.0, (timestampMs - this.startTime) / 60_000)
+    );
+    const blinksPerMin = Math.round(this.blinkTimestamps.length / elapsedMin);
+
+    let strainStatus: "Healthy" | "Mild Fatigue" | "Dry Eye Alert" = "Healthy";
+    if (timestampMs - this.startTime > 15_000) {
+      if (blinksPerMin < 7) strainStatus = "Dry Eye Alert";
+      else if (blinksPerMin < 12) strainStatus = "Mild Fatigue";
+    }
+
+    return { blinksPerMin, totalBlinks: this.totalBlinks, strainStatus };
+  }
+}
