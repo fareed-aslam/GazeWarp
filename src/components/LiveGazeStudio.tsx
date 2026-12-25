@@ -1058,3 +1058,121 @@ export function LiveGazeStudio() {
               <canvas
                 ref={calPreviewCanvasRef}
                 width={108}
+                height={81}
+                className="h-[62px] w-[84px] rounded-xl bg-black object-cover"
+              />
+              <div className="text-left text-xs">
+                <div
+                  className={`font-semibold ${
+                    calFaceLocked ? "text-emerald-300" : "text-amber-300"
+                  }`}
+                >
+                  {calFaceLocked
+                    ? `✓ Eyes locked via ${cameraKind === "phone" ? "Phone Camera" : "Webcam"}`
+                    : `Position your eyes in ${cameraKind === "phone" ? "Phone Camera" : "Webcam"} view...`}
+                </div>
+                <div className="mt-0.5 text-[11px] text-slate-400">
+                  Only clean non-blinking frames count · LODO-CV auto-tuned
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCalibrating(false)}
+              className="mt-3 rounded-full border border-white/20 px-3.5 py-1 text-xs text-slate-200 hover:bg-white/10 cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+
+          {CALIBRATION_POINTS.map((pt, idx) => {
+            const isActive = idx === calIndex;
+            const isDone = idx < calIndex;
+            return (
+              <div
+                key={pt.label}
+                style={{ left: `${pt.x * 100}%`, top: `${pt.y * 100}%` }}
+                className="fixed -translate-x-1/2 -translate-y-1/2"
+              >
+                <div
+                  className={`relative flex items-center justify-center rounded-full transition-all duration-300 ${
+                    isActive
+                      ? "h-12 w-12 bg-[#1955e9]/25 ring-2 ring-[#83c6ff]"
+                      : isDone
+                        ? "h-4 w-4 bg-emerald-400/40"
+                        : "h-3.5 w-3.5 bg-white/15"
+                  }`}
+                >
+                  {isActive && (
+                    <svg className="absolute inset-0 h-12 w-12 -rotate-90">
+                      <circle
+                        cx="24"
+                        cy="24"
+                        r="21"
+                        fill="none"
+                        stroke="#83c6ff"
+                        strokeWidth="3"
+                        strokeDasharray={132}
+                        strokeDashoffset={132 - (132 * calProgress) / 100}
+                      />
+                    </svg>
+                  )}
+                  <span
+                    className={`rounded-full ${
+                      isActive
+                        ? "h-3 w-3 bg-white shadow-[0_0_16px_#83c6ff]"
+                        : isDone
+                          ? "h-2 w-2 bg-emerald-400"
+                          : "h-1.5 w-1.5 bg-white/40"
+                    }`}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Exact Kespora Multi-Ring Frosted App Window */}
+      <div className={`gw-window relative overflow-hidden transition-colors duration-300 ${winBg}`}>
+        {/* Concave-Ear Dynamic Top Notch */}
+        <div className="flex items-start justify-center">
+          <div className="gw-notch flex items-center justify-center gap-3 px-5 text-[11px] font-medium text-white shadow-lg">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                source === "webcam"
+                  ? "animate-pulse bg-emerald-400"
+                  : source === "loading-webcam"
+                    ? "animate-ping bg-amber-400"
+                    : "bg-[#83c6ff]"
+              }`}
+            />
+            <span className="font-mono text-[11px] tracking-tight text-[#d8ecff]">
+              {source === "webcam"
+                ? `${cameraKind === "phone" ? "PHONE CAM" : "LIVE"} · ${telemetry.fps} FPS · ${telemetry.inferenceMs}ms`
+                : source === "loading-webcam"
+                  ? "LOADING MEDIAPIPE..."
+                  : `SIMULATED · ${gazeUi.state.toUpperCase()}`}
+            </span>
+            {/* Animated Kespora-style mini waveform bars */}
+            <div className="flex h-3.5 items-center gap-[2.5px]">
+              {[0.55, 1, 0.72, 0.9, 0.48].map((h, i) => (
+                <span
+                  key={i}
+                  style={{
+                    height: `${Math.round(h * 14)}px`,
+                    animationDelay: `${i * 0.14}s`,
+                  }}
+                  className="gw-wave-bar w-[2px] rounded-full bg-[#83c6ff]"
+                />
+              ))}
+            </div>
+            {calMetrics.isCalibrated && (
+              <span className="hidden rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] text-emerald-300 sm:inline-block">
+                {calMetrics.angularErrorDeg}°
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Window Main Split: Sidebar (Kespora-style) + Interactive Stage */}
