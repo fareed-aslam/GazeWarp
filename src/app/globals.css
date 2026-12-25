@@ -227,3 +227,79 @@ html {
 }
 
 /* Section Kicker with horizontal line */
+.gw-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #1955e9;
+}
+
+.gw-kicker::before {
+  content: "";
+  width: 20px;
+  height: 1.5px;
+  background: #1955e9;
+}
+
+.gw-kicker-center::after {
+  content: "";
+  width: 20px;
+  height: 1.5px;
+  background: #1955e9;
+}
+
+/* Dot matrix backdrop for How It Works visual stage */
+.gw-dot-matrix {
+  background-image: radial-gradient(rgba(25, 85, 233, 0.16) 1.2px, transparent 1.2px);
+  background-size: 15px 15px;
+}
+
+/* Keyframes matching Kespora motion language */
+@keyframes gw-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gw-arrive {
+  animation: gw-arrive 0.68s cubic-bezier(0.17, 0.73, 0.31, 1) backwards;
+}
+
+@keyframes gw-murmur {
+  0%, 100% {
+    transform: scaleY(0.42);
+  }
+  45% {
+    transform: scaleY(1);
+  }
+  75% {
+    transform: scaleY(0.66);
+  }
+}
+
+.gw-wave-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gw-murmur 2.4s ease-in-out infinite;
+}
+
+@keyframes gw-glide {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(42px, -16px);
+  }
+}
+
+.gw-flock {
+  animation: gw-glide 13s ease-in-out infinite alternate;
+}
