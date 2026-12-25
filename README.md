@@ -44,3 +44,49 @@ Dedicated infrared eye trackers like the Tobii Eye Tracker 5 cost **$299+**, glu
 ### UX Attention Heatmap & Numbered Scanpath Lab
 Record fixations locally, toggle **Thermal Gaussian KDE** and **Numbered Scanpath (`1 → 2 → 3`)** layers, inspect **Time-to-First-Fixation (TTFF)** per UI zone, and export crisp **PNG** or raw **JSON** reports.
 
+![GazeWarp UX Heatmap & Scanpath Lab](docs/screenshots/ux-heatmap.png)
+
+### Instant Phone Camera Bridge (Trusted HTTPS QR + P2P WebRTC)
+When your laptop camera struggles in low light, click **`Use Phone Cam (QR)`**. GazeWarp automatically spins up a trusted Cloudflare HTTPS tunnel, renders a scannable QR code, pairs over peer-to-peer WebRTC, and launches **9-Point Calibration directly from your phone camera**.
+
+<table>
+  <tr>
+    <td width="64%">
+      <img src="docs/screenshots/phone-cam-qr.png" alt="GazeWarp Phone Camera QR Modal" />
+    </td>
+    <td width="36%">
+      <img src="docs/screenshots/phone-sender.png" alt="GazeWarp Mobile Camera Sender" />
+    </td>
+  </tr>
+</table>
+
+### Honest Benchmarks & Transparent Tradeoffs
+We publish realistic accuracy envelopes across lighting conditions, glasses, and dual monitors — including honest tradeoffs versus $299 IR hardware.
+
+![GazeWarp Honest Benchmarks](docs/screenshots/benchmarks.png)
+
+---
+
+## Under the Hood: 3-Stage Local ML Pipeline
+
+```text
+[Laptop Webcam or P2P Phone Stream (480×360 @ 30 FPS · RAM Only)]
+   └─▶ Stage 1: MediaPipe Face Landmarker (478 3D Landmarks + 4×4 Head Pose Matrix + 52 Blendshapes)
+        └─▶ 14-Dim Rigid-Skull Feature Vector
+             • Roll-normalized iris ratios + rigid nose-bridge/inner-corner vertical anchor (fixes drooping eyelid Y-drift)
+             • 3D Pitch / Yaw / Roll / Z-Depth + nonlinear eye-pose interaction terms
+   └─▶ Stage 2: Valid-Frame-Gated 9-Point Calibration + Online Ridge Regression
+        • Drops blink frames & initial 220ms saccade settle frames
+        • Runs Leave-One-Dot-Out Cross-Validation (LODO-CV) in <8ms to auto-select optimal λ
+        • Implicit Click-to-Calibrate silently refines calibration from normal mouse clicks
+   └─▶ Stage 3: Zero-Rerender 60 FPS GPU Signal Engine
+        • Blink-Hold Gate freezes coordinates during blinks
+        • 1€ (One-Euro) Adaptive Filter + micro-deadband eliminates reading shimmer
+        • I-VT Velocity-Threshold classifier separates Fixations from Saccades
+        • Direct GPU `translate3d` DOM updates (zero React re-renders per frame!)
+```
+
+### Target Accuracy Envelope
+
+| Condition | GazeWarp v0.1 (Free) | Naive Linear Iris | $299 Tobii IR (Ref) | Pipeline Latency |
+|---|---:|---:|---:|---:|
