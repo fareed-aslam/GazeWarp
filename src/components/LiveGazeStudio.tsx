@@ -1765,3 +1765,121 @@ native.setCursorPos(px, py);`}
                         width={360}
                         height={270}
                         className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="p-4 text-center text-xs text-slate-400">
+                        <Eye className="mx-auto mb-2 h-7 w-7 text-[#83c6ff]" />
+                        Click <strong>Enable Webcam</strong> in the sidebar to see live
+                        478-point iris tracking rings.
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-[10px]">
+                    {[
+                      { label: "PITCH", val: telemetry.headPose.pitch },
+                      { label: "YAW", val: telemetry.headPose.yaw },
+                      { label: "ROLL", val: telemetry.headPose.roll },
+                    ].map((a) => (
+                      <div
+                        key={a.label}
+                        className={`rounded-xl border p-2 text-center ${
+                          isDark ? "border-white/10 bg-black/30" : "border-[#14272d12] bg-[#f4f9ff]"
+                        }`}
+                      >
+                        <div className={mutedText}>{a.label}</div>
+                        <div className="font-bold text-[#1955e9]">
+                          {Math.round((a.val * 180) / Math.PI)}°
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-3 lg:col-span-7">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className={`rounded-2xl border p-3 ${panelBg}`}>
+                      <div className={`flex items-center gap-1 text-[10px] ${mutedText}`}>
+                        <Activity className="h-3 w-3 text-[#1955e9]" /> Blink Rate
+                      </div>
+                      <div className="mt-1 font-mono text-xl font-bold">
+                        {telemetry.blinksPerMin}
+                        <span className="text-[10px] font-normal opacity-60">/m</span>
+                      </div>
+                      <div className="text-[10px] text-emerald-600">{telemetry.strainStatus}</div>
+                    </div>
+                    <div className={`rounded-2xl border p-3 ${panelBg}`}>
+                      <div className={`flex items-center gap-1 text-[10px] ${mutedText}`}>
+                        <CheckCircle2 className="h-3 w-3 text-emerald-600" /> Confidence
+                      </div>
+                      <div className="mt-1 font-mono text-xl font-bold">
+                        {Math.round(telemetry.confidence * 100)}%
+                      </div>
+                      <div className={`text-[10px] ${mutedText}`}>
+                        {calMetrics.isCalibrated ? `${calMetrics.angularErrorDeg}° CV` : "Sim"}
+                      </div>
+                    </div>
+                    <div className={`rounded-2xl border p-3 ${panelBg}`}>
+                      <div className={`flex items-center gap-1 text-[10px] ${mutedText}`}>
+                        <Crosshair className="h-3 w-3 text-[#1955e9]" /> Target Error
+                      </div>
+                      <div className="mt-1 font-mono text-xl font-bold text-[#1955e9]">
+                        {validationErrorPx !== null ? `${validationErrorPx}px` : "Tap dot"}
+                      </div>
+                      <div className={`text-[10px] ${mutedText}`}>Empirical check</div>
+                    </div>
+                  </div>
+
+                  <div className={`relative flex-1 min-h-[210px] rounded-2xl border p-3.5 ${panelBg}`}>
+                    <div className="flex justify-between text-[11px]">
+                      <span className="font-bold">Live Target Accuracy Pad</span>
+                      <span className={mutedText}>Stare &amp; click any dot</span>
+                    </div>
+                    {[
+                      { id: "TL", x: 0.16, y: 0.32 },
+                      { id: "TR", x: 0.84, y: 0.32 },
+                      { id: "C", x: 0.5, y: 0.56 },
+                      { id: "BL", x: 0.16, y: 0.82 },
+                      { id: "BR", x: 0.84, y: 0.82 },
+                    ].map((dot) => (
+                      <button
+                        key={dot.id}
+                        type="button"
+                        style={{ left: `${dot.x * 100}%`, top: `${dot.y * 100}%` }}
+                        onClick={(e) => {
+                          const stageRect = stageRef.current?.getBoundingClientRect();
+                          if (!stageRect) return;
+                          const nx = (e.clientX - stageRect.left) / stageRect.width;
+                          const ny = (e.clientY - stageRect.top) / stageRect.height;
+                          setValidationErrorPx(
+                            Math.round(
+                              Math.hypot(
+                                (gazeRef.current.x - nx) * stageRect.width,
+                                (gazeRef.current.y - ny) * stageRect.height
+                              )
+                            )
+                          );
+                        }}
+                        className="absolute -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border border-[#1955e9]/45 bg-[#1955e9]/12 font-mono text-[10px] font-bold text-[#1955e9] transition hover:scale-110 hover:bg-[#1955e9] hover:text-white cursor-pointer"
+                      >
+                        {dot.id}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      <PhoneCameraModal
+        isOpen={showPhoneModal}
+        onClose={() => setShowPhoneModal(false)}
+        onPhoneStreamReady={handlePhoneStreamReady}
+        availableDevices={availableDevices}
+        selectedDeviceId={selectedDeviceId}
+        onSelectLocalDevice={(deviceId) => startWebcam(deviceId)}
+        onRefreshDevices={refreshVideoDevices}
+      />
+    </div>
+  );
+}
