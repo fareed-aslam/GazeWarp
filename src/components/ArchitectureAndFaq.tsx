@@ -221,3 +221,59 @@ export function ArchitectureAndFaq() {
             heatmaps directly in your browser — zero signup, zero hardware.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href="#demo" className="gw-btn gw-btn-primary">
+              Launch Live Webcam Studio
+            </a>
+            <a href="#benchmarks" className="gw-btn gw-btn-glass">
+              Inspect Benchmarks
+            </a>
+          </div>
+          <p className="mt-5 font-mono text-xs text-[#273f63]">
+            WebAssembly Live Studio v0.1 · Windows 11 x64 Native Engine Coming Next
+          </p>
+        </div>
+      </section>
+
+      {/* Footer (Kespora `--sky-panel`) */}
+      <footer className="gw-sky-panel border-t border-[#233b6426]">
+        <div className="mx-auto max-w-[1192px] px-5 py-10">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div>
+              <div className="flex items-baseline gap-2 text-[#101d35]">
+                <span className="text-xl font-bold tracking-[-0.05em]">GazeWarp</span>
+                <span className="font-serif text-sm italic text-black/80">
+                  local eye-tracking
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[#405373]">
+                100% offline webcam eye-tracking · RAM-only inference · Zero telemetry
+              </p>
+            </div>
+
+            <div className="flex items-center gap-5 text-[13px] font-medium text-[#293b58]">
+              <a href="#demo" className="hover:text-[#1955e9]">
+                Live Studio
+              </a>
+              <a href="#benchmarks" className="hover:text-[#1955e9]">
+                Benchmarks
+              </a>
+              <a href="#how-it-works" className="hover:text-[#1955e9]">
+                How it works
+              </a>
+              <a href="#faq" className="hover:text-[#1955e9]">
+                FAQ
+              </a>
+              <a
+                href="#top"
+                aria-label="Back to top"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#233b6426] bg-white/80 text-[#101d35] transition hover:-translate-y-0.5 hover:bg-white"
+              >
+                <ArrowUp className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}
