@@ -165,3 +165,59 @@ export function ArchitectureAndFaq() {
 
       {/* Asymmetric 2-Column FAQ (Kespora `.sw-faq`) */}
       <section id="faq" className="mx-auto max-w-[1192px] px-5 py-24">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.55fr] lg:gap-[8%]">
+          <div>
+            <div className="gw-kicker">FAQ</div>
+            <h2 className="mt-4 text-[clamp(44px,4.8vw,70px)] font-[530] leading-[1.04] tracking-[-0.068em] text-[#101d35]">
+              Common
+              <em className="gw-serif block">questions.</em>
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-[#405373]">
+              Everything about privacy, calibration math, hardware tradeoffs, and our
+              native desktop roadmap.
+            </p>
+          </div>
+
+          <div className="divide-y divide-[#233b6426] border-y border-[#233b6426]">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className="py-6">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 text-left cursor-pointer"
+                  >
+                    <span className="text-[17px] font-semibold tracking-[-0.025em] text-[#101d35]">
+                      {item.q}
+                    </span>
+                    <Plus
+                      className={`h-5 w-5 shrink-0 text-[#1955e9] transition-transform duration-300 ${
+                        isOpen ? "rotate-45" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <p className="gw-arrive mt-3 pr-8 text-[15px] leading-relaxed text-[#405373]">
+                      {item.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Closing CTA (Kespora `.sw-closing`) */}
+      <section className="gw-closing-bg py-28 text-center">
+        <div className="mx-auto max-w-3xl px-5">
+          <h2 className="text-[clamp(48px,5.5vw,78px)] font-[530] leading-[1.05] tracking-[-0.068em] text-[#101d35]">
+            Look naturally.{" "}
+            <em className="gw-serif block sm:inline">Control everywhere.</em>
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-[17px] text-[#34435c]">
+            Test live offline webcam eye-tracking, instant cursor warp, and thermal UX
+            heatmaps directly in your browser — zero signup, zero hardware.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
