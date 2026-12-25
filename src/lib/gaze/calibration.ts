@@ -245,3 +245,52 @@ export class GazeCalibrator {
     if (this.implicitSamples.length > this.maxImplicitSamples) {
       this.implicitSamples.shift();
     }
+
+    this.fit(viewportW, viewportH, false);
+  }
+
+  isCalibrated(): boolean {
+    return this.model !== null;
+  }
+
+  getMetrics(): CalibrationMetrics {
+    return this.lastMetrics;
+  }
+
+  fit(viewportW = 1440, viewportH = 900, runCrossVal = true): CalibrationMetrics {
+    const all = [...this.explicitSamples, ...this.implicitSamples];
+    if (all.length < 6) return this.lastMetrics;
+
+    const uniquePointIds = Array.from(
+      new Set(this.explicitSamples.map((s) => s.pointIndex))
+    );
+
+    let cvErrorPx = 0;
+
+    if (runCrossVal && uniquePointIds.length >= 6) {
+      const candidates = [0.2, 0.75, 2.0, 5.0, 12.0];
+      let bestErr = Number.POSITIVE_INFINITY;
+      let chosenLambda = 1.5;
+
+      for (const lam of candidates) {
+        let sumErr = 0;
+        let count = 0;
+        for (const heldOut of uniquePointIds) {
+          const train = all.filter((s) => s.pointIndex !== heldOut);
+          const testProto = this.explicitSamples.find(
+            (s) => s.pointIndex === heldOut && s.weight >= 2.0
+          );
+          if (!testProto) continue;
+          const m = fitRidge(train, lam);
+          if (!m) continue;
+          const pred = predictWith(m, testProto.features);
+          sumErr += Math.hypot(
+            (pred.x - testProto.targetX) * viewportW,
+            (pred.y - testProto.targetY) * viewportH
+          );
+          count++;
+        }
+        const avg = count > 0 ? sumErr / count : Number.POSITIVE_INFINITY;
+        if (avg < bestErr) {
+          bestErr = avg;
+          chosenLambda = lam;
